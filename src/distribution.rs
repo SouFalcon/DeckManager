@@ -5,9 +5,10 @@ use sha2::{Digest, Sha256};
 use url::Url;
 use windows::Win32::Security::Cryptography::*;
 pub const VERSION: &str = env!("CARGO_PKG_VERSION");
+const GITHUB: &str = "https://github.com/SouFalcon/DeckManager/releases/latest/download/";
 pub const DEFAULT_FEED: &str = match option_env!("DECKMANAGER_FEED") {
     Some(v) => v,
-    None => "",
+    None => GITHUB,
 };
 
 fn manifest(base: &str) -> R<Url> {
@@ -88,6 +89,13 @@ fn verify_core(mut bytes: Vec<u8>, ver: &Version) -> R<()> {
     let hash = Sha256::digest(&bytes);
     verify_signature(&format!("DeckManager/core/windows-x64/{ver}/{hash:x}"), &sig)
 }
+fn release_file(url: &Url, ver: &Version) -> R<Url> {
+    if url.as_str() == format!("{GITHUB}latest.json") {
+        // Pin the verified version even if another release becomes latest.
+        return Ok(url.join(&format!("../../download/v{ver}/DeckManager-{ver}-Core.exe"))?);
+    }
+    Ok(url.join(&format!("DeckManager-{ver}-Setup.exe"))?)
+}
 fn fetch(feed: &str) -> R<(Version, String, Url)> {
     let url = manifest(feed)?;
     let output = updates::curl()
@@ -107,7 +115,7 @@ fn fetch(feed: &str) -> R<(Version, String, Url)> {
     }
     let v: V = serde_json::from_slice(&output.stdout)?;
     let ver = verify(&v)?;
-    let link = url.join(&format!("DeckManager-{ver}-Setup.exe"))?;
+    let link = release_file(&url, &ver)?;
     Ok((ver, s(&v, "sha256").to_owned(), link))
 }
 pub fn check(feed: String) -> V {
@@ -220,6 +228,11 @@ fn public_release() {
 #[cfg(test)]
 #[test]
 fn feeds() {
+    let ver = Version::parse("1.4.18").unwrap();
+    assert_eq!(release_file(&manifest(GITHUB).unwrap(), &ver).unwrap().as_str(),
+        "https://github.com/SouFalcon/DeckManager/releases/download/v1.4.18/DeckManager-1.4.18-Core.exe");
+    assert_eq!(release_file(&manifest("https://example.org/dm").unwrap(), &ver).unwrap().path(),
+        "/dm/DeckManager-1.4.18-Setup.exe");
     assert!(manifest("http://example.org").is_err());
     assert_eq!(
         manifest("https://example.org/dm").unwrap().as_str(),

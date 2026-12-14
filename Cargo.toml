@@ -1,6 +1,6 @@
 [package]
 name="deckmanager"
-version="1.4.17"
+version="1.4.18"
 license="GPL-3.0-or-later"
 repository="https://github.com/SouFalcon/DeckManager"
 default-run="deckmanager"
@@ -35,5 +35,3 @@ test=false
 tauri-winres="0.3.7"
 [profile.dev]
 debug=0
-
-

@@ -9,6 +9,7 @@ paths.readAll='M2 12l5 5L17 7M11 15l2 2L23 7'
 const defaults={background:false,nativeAlerts:true,feed:window.defaultFeed||'',lang:'pt-BR',theme:'dark',compact:false,enabled:true,jobs:true,downloads:true,security:true,updates:true,errors:true,banners:true,interval:6}
 const saved=window.saved||{}
 let prefs={...defaults,...saved.prefs},notes=(saved.notes||[]).slice(0,60),last=saved.last||null,checking=false,selectedPage='general',unreadOnly=false,toastTimer,maintenance='',timer
+if(!prefs.feedDisabled && /^https:\/\/deckmanager\.erupsy\.com(?:\/updates)?(?:\/latest\.json|\/)?$/i.test(prefs.feed))prefs.feed=window.defaultFeed
 if(!prefs.feed&&!prefs.feedDisabled)prefs.feed=window.defaultFeed||'';let lastProbe=Date.now();
 const osTheme=matchMedia('(prefers-color-scheme:light)')
 function save(){if(window.ipc&&!window.smoke)send({action:'save',state:{prefs,notes,last}})}

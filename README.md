@@ -36,6 +36,12 @@ cargo test --locked --release --bin deckmanager media::tests::ranges
 
 O núcleo inclui a interface e o player. Recursos adicionais dependem de executáveis e modelos externos. Consulte [BUILD.md](BUILD.md) e [THIRD_PARTY.md](THIRD_PARTY.md). O repositório contém o código do aplicativo e instalador. O painel privado e os arquivos de usuários ficam fora dele.
 
+## Atualizações do Windows
+
+A partir da versão 1.4.18, o DeckManager consulta o [manifesto da versão estável](https://github.com/SouFalcon/DeckManager/releases/latest/download/latest.json). Ao aceitar a atualização, o app baixa o núcleo assinado de 8 MiB da versão verificada. Para instalar manualmente, use o arquivo **Setup.exe** em [Releases](https://github.com/SouFalcon/DeckManager/releases). A prévia de código não atualiza instalações.
+
+O [fluxo de publicação](https://github.com/SouFalcon/DeckManager/actions/workflows/painel.yml) consulta a fila do site a cada 15 minutos. Ele verifica a assinatura e o SHA-256 do instalador, valida o núcleo e confere os arquivos no GitHub antes de publicar. A chave de assinatura permanece fora do repositório. O mantenedor deve enviar o código correspondente à branch principal antes de publicar o pacote no painel.
+
 ## English
 
 DeckManager is a modular Windows desktop toolkit built in Rust. It handles batch archives, conversion, local media playback, image enhancement, PDFs and file checks. Choose optional tools during installation or later in Settings. See the [build guide](BUILD.md) for a source build.

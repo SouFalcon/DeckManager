@@ -155,13 +155,16 @@ fn fetch(target: &Path, g: &Value, local: Option<&Path>, cancel: &impl Fn() -> b
         std::io::copy(&mut source.take(len), &mut File::create_new(target)?)?;
     } else {
         let version = env!("CARGO_PKG_VERSION");
-        let url = format!("https://deckmanager.erupsy.com/updates/DeckManager-{version}-Setup.exe");
+        let github = format!("https://github.com/SouFalcon/DeckManager/releases/download/v{version}/DeckManager-{version}-Setup.exe");
+        let mirror = format!("https://deckmanager.erupsy.com/updates/DeckManager-{version}-Setup.exe");
+        'sources: for url in [&github, &mirror] {
         let mut child = Command::new(r"C:\Windows\System32\curl.exe")
             .creation_flags(0x08000000)
             .args([
                 "-q",
                 "--proto",
                 "=https",
+                "--location",
                 "--fail",
                 "--silent",
                 "--retry",
@@ -180,11 +183,12 @@ fn fetch(target: &Path, g: &Value, local: Option<&Path>, cancel: &impl Fn() -> b
         loop {
             if let Some(status) = child.try_wait()? {
                 if !status.success() {
+                    if url == &github {break;}
                     return Err(
                         "Download indisponível. Confira a conexão e a versão publicada.".into(),
                     );
                 }
-                break;
+                break 'sources;
             }
             if cancel() {
                 let _ = child.kill();
@@ -192,6 +196,7 @@ fn fetch(target: &Path, g: &Value, local: Option<&Path>, cancel: &impl Fn() -> b
                 return Err("Cancelado".into());
             }
             std::thread::sleep(std::time::Duration::from_millis(120))
+        }
         }
     }
     let mut f = File::open(target)?;
