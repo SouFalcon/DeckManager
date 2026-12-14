@@ -5,7 +5,9 @@
 **Ferramentas para arquivos e mídia no Windows, em um só aplicativo.**  
 Open source · Rust · Windows x64 · Português, English, Español
 
-[Baixar para Windows](https://deckmanager.erupsy.com/) · [Guia de contribuição](CONTRIBUTING.md) · [Relatar um problema](https://github.com/SouFalcon/DeckManager/issues) · [Licença](LICENSE)
+[Baixar instalador leve para Windows · 8 MiB](https://deckmanager.erupsy.com/?web=1) · [Guia de contribuição](CONTRIBUTING.md) · [Relatar um problema](https://github.com/SouFalcon/DeckManager/issues) · [Licença](LICENSE)
+
+O instalador leve baixa somente os componentes das ferramentas selecionadas. Confira o tamanho antes de instalar e altere a seleção depois em **Configurações → Ferramentas**. Para instalar sem internet, use o [instalador completo](https://deckmanager.erupsy.com/). Os editores ArtCraft precisam de conexão.
 
 ![Interface do DeckManager](DeckManager.png)
 

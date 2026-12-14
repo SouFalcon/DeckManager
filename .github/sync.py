@@ -83,6 +83,20 @@ def gh(*args):
     return subprocess.check_output(['gh', *args], text=True).strip()
 
 
+def release_notes(v, full_hash, core_hash):
+    base = f'https://github.com/{REPO}/releases/download/v{v}/DeckManager-{v}'
+    return (
+        f'**[Baixar instalador leve para Windows · 8 MiB]({base}-Core.exe)**\n\n'
+        'Escolha as ferramentas e confira o tamanho antes de instalar. '
+        'O instalador baixa só os componentes necessários e requer internet. '
+        'Para alterar a seleção depois, abra **Configurações → Ferramentas**.\n\n'
+        f'[Instalador completo para uso offline]({base}-Setup.exe) · '
+        'Os editores ArtCraft precisam de conexão.\n\n'
+        f'SHA-256 do instalador leve (Core.exe) `{core_hash}`\n\n'
+        f'SHA-256 do instalador completo (Setup.exe) `{full_hash}`'
+    )
+
+
 def promote(folder, m, releases):
     v = validate(folder, m)
     tag = 'v' + v
@@ -104,7 +118,7 @@ def promote(folder, m, releases):
     files = [setup, core, manifest]
     if not draft:
         gh('release','create',tag,'--draft','--title',title,'--target','main',
-           '--notes',f'Instalação completa em Setup.exe. Core.exe é usado pelo atualizador.\n\nSHA-256 do instalador: {m["sha256"]}')
+           '--notes',release_notes(v, m['sha256'], digest(core)))
     gh('release','upload',tag,*files,'--clobber')
     records = json.loads(gh('api', f'repos/{REPO}/releases?per_page=100'))
     assets = next(r['assets'] for r in records if r['tag_name'] == tag and r['draft'])
