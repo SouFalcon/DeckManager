@@ -157,7 +157,13 @@
  id('url').value='';tab('home')
  tab('pdf');receive({mode:'drop',items:[{path:'teste.pdf'}]});check(lab.files.length===1);lab.files=[];drawLab();check(!document.querySelector('dialog[open]')&&id('toolOptions').contains(id('labGo')));fit();labReceive({picked:['A.pdf','B.pdf']});check(!id('labGo').disabled)
  tab('home')
+ installedArts.photocraft='1.0';registerEditors();library();check(!!id('tiles').querySelector('[data-tool=photocraft] .editorArt img'))
  tab('player');fit();check(!!id('mediaVideo'))
+ check(playerLink('https://youtu.be/abcdefghijk').key==='abcdefghijk')
+ check(playerLink('https://open.spotify.com/track/0123456789012345678901').spotify.includes('/embed/track/'))
+ check(playerLink('https://example.com/song.mp3').url.endsWith('.mp3'))
+ check(id('playMode').options.length===4)
+ id('playSpeed').value='1.5';id('playSpeed').onchange();check(id('mediaVideo').playbackRate===1.5)
  if(window.testClip){
   const clip=id('mediaVideo')
   clip.muted=true
@@ -165,7 +171,27 @@
   for(let n=0;n<100&&!clip.error&&clip.readyState<2;n++)await new Promise(r=>setTimeout(r,20))
   if(clip.readyState<2)throw Error('Playback '+clip.error?.message)
  }
- tab('handbrake');fit();check(!!id('hbRun'));tab('inspector');fit();
+ if(window.testLink){
+  const v=id('mediaVideo');v.muted=true
+  id('playLink').firstChild.value='https://youtu.be/jNQXAC9IVRw'
+  id('playLink').requestSubmit()
+  for(let n=0;n<300&&v.currentTime<=0&&!v.error;n++)await new Promise(r=>setTimeout(r,100))
+  if(v.currentTime<=0||!v.src.includes('googlevideo.com'))throw Error('Online '+v.error?.message+' '+id('mediaStatus').textContent)
+ }
+ tab('handbrake');fit();check(!!id('hbRun')&&id('hbPreset').options.length===24)
+ id('hbModes').lastChild.click();check(!id('hbCustom').hidden)
+ const hbPick=(key,v)=>{const el=document.querySelector('[data-hb="'+key+'"]');el.value=v;el.dispatchEvent(new Event('input',{bubbles:true}))}
+ hbPick('format','webm');check(hbValues().video==='VP9'&&hbValues().codec==='opus')
+ hbPick('control','bitrate');hbPick('kbps','2500');check(hbValues().kbps===2500)
+ for(const button of id('hbNav').children){button.click();fit();check(id('hbSettings').scrollWidth<=id('hbSettings').clientWidth+2)}
+ id('hbStore').click();id('hbReset').click();check(hbValues().video==='x264'&&hbValues().format==='mp4')
+ id('hbLoad').click();check(hbValues().video==='VP9'&&hbValues().format==='webm'&&hbValues().kbps===2500)
+ receive({items:[{name:'a.mp4',path:'a.mp4',mediaId:97},{name:'b.mp4',path:'b.mp4',mediaId:98}],mode:'handbrake'})
+ mediaState({op:'state',cli:true});id('hbAll').click()
+ check(mediaBusy&&track===0);mediaState({op:'encode',cli:true,output:'a.webm'})
+ check(mediaBusy&&track===1);mediaState({op:'encode',cli:true,output:'b.webm'})
+ check(!mediaBusy&&id('hbPercent').textContent==='100%')
+ tab('inspector');fit();
  if(window.testMedia){
   receive({lab:{picked:[window.testMedia]}})
   if(id('labGo').disabled)throw Error('disabled '+JSON.stringify(lab)+' '+id('toolOptions').innerText)

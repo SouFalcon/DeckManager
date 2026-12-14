@@ -46,7 +46,7 @@ fn needs(k: &str) -> &'static [&'static str] {
         "crypto" => &["crypto"],
         "drive" => &["drive"],
         "pdf" => &["pdf"],
-        "download" => &["media", "probe", "video"],
+        "player" | "download" => &["media", "probe", "video"],
         "upscale" => &["ai"],
         "scan" => &["av"],
         _ => &[],

@@ -16,11 +16,21 @@ const catalog=[...mainTools,'password','pdf','inspector','player','handbrake','c
 const defaultsHome=['convert','upscale','scan','password']
 const spotlight=[...new Set([...defaultsHome,...catalog])].filter(toolActive).slice(0,4)
 const highlights=()=>[...new Set(['password','scan','upscale','convert','craft','pdf','inspector',...catalog])].sort((a,b)=>Number(toolActive(b))-Number(toolActive(a)))
-const toolInfo={player:['Player','Player','Reproduza músicas e vídeos locais sem anúncios.'],handbrake:['HandBrake','HandBrake','Converta vídeos para MP4 com o HandBrakeCLI.'],...modes,password:['Gerador de senhas','Gerador de senhas','Gere senhas e guarde suas contas no cofre local.'],pdf:['PDF Tools','PDF Tools','Organizar páginas'],inspector:['Media Inspector','Media Inspector','Analisar vídeo e áudio'],craft:['Estúdio criativo','Estúdio criativo','Powered by ArtCraft']}
-const blurbs={premiere:'Crie cópias para versões anteriores',crypto:'Proteja ou recupere arquivos',download:'Baixe por link em lote',upscale:'Amplie imagens com IA',scan:'Analise com o ClamAV'}
-const formats={player:'MP4   /   MP3   /   WEBM   /   FLAC',handbrake:'H.264   /   MP4', password:'XCHACHA20   /   SCRYPT',pdf:'PDF',inspector:'FFPROBE',craft:'ARTCRAFT',premiere:'PREMIERE PRO   /   .PRPROJ',crypto:'AGE   /   AES   /   XCHACHA20   /   7Z   /   ZIP',pack:'ZIP   /   7Z   /   TAR   /   WIM',extract:'ZIP   /   RAR   /   7Z',drive:'GOOGLE DRIVE',convert:'MP4   /   MP3   /   PNG   /   ZIP',download:'MP4   /   MP3',upscale:'UPSCAYL   /   1× – 4×',scan:'CLAMAV'}
-const artURL=k=>'http://deckart.localhost/'+k
-const thumb=k=>'<img alt="" draggable="false" src="'+artURL(k)+(artURL(k).startsWith('http')?'?active='+toolActive(k):'')+'">'
+const toolInfo={player:['Player','Player','Reproduza arquivos ou links e confira os codecs de cada arquivo.'],handbrake:['HandBrake','HandBrake','Converta vídeos para MP4, MKV ou WebM com perfis prontos ou personalizados.'],...modes,password:['Gerador de senhas','Gerador de senhas','Gere senhas e guarde suas contas no cofre local.'],pdf:['PDF Tools','PDF Tools','Organizar páginas'],inspector:['Media Inspector','Media Inspector','Analisar vídeo e áudio'],craft:['Estúdio criativo','Estúdio criativo','Powered by ArtCraft']}
+const blurbs={player:'Músicas e vídeos em fila',handbrake:'Conversão de vídeo em lote',premiere:'Crie cópias para versões anteriores',crypto:'Proteja ou recupere arquivos',download:'Baixe por link em lote',upscale:'Amplie imagens com IA',scan:'Analise com o ClamAV'}
+const formats={player:'MP4   /   MP3   /   WEBM   /   FLAC',handbrake:'MP4   /   MKV   /   WEBM', password:'XCHACHA20   /   SCRYPT',pdf:'PDF',inspector:'FFPROBE',craft:'ARTCRAFT',premiere:'PREMIERE PRO   /   .PRPROJ',crypto:'AGE   /   AES   /   XCHACHA20   /   7Z   /   ZIP',pack:'ZIP   /   7Z   /   TAR   /   WIM',extract:'ZIP   /   RAR   /   7Z',drive:'GOOGLE DRIVE',convert:'MP4   /   MP3   /   PNG   /   ZIP',download:'MP4   /   MP3',upscale:'UPSCAYL   /   1× – 4×',scan:'CLAMAV'}
+function registerEditors(){
+ for(const [k,[name,label]] of Object.entries(editorsById)){
+  if(!installedArts[k])continue
+  if(!catalog.includes(k))catalog.splice(catalog.indexOf('craft'),0,k)
+  toolInfo[k]=[name,name,label];blurbs[k]=label;formats[k]='ArtCraft'
+  paths[k]=paths.craft
+ }
+}
+registerEditors()
+const toolIcon=k=>editorsById[k]&&window.craftIcons?.[k]?'<img width="23" height="23" alt="" src="'+window.craftIcons[k]+'">':icon(k)
+const artURL=k=>window.craftIcons?.[k]||'http://deckart.localhost/'+k
+const thumb=k=>editorsById[k]?'<span class="editorArt" style="--editor:'+editorsById[k][3]+'">'+toolIcon(k)+'</span>':'<img alt="" draggable="false" src="'+artURL(k)+(artURL(k).startsWith('http')?'?active='+toolActive(k):'')+'">'
 let featuredTool=spotlight[0]||'craft', browsing=false
 prefs.pins=Array.isArray(prefs.pins)?catalog.filter(k=>prefs.pins.includes(k)):['convert','upscale','scan']
 function enter(el){
@@ -41,11 +51,11 @@ function banner(k){
  enter(id('art'));enter(hero.querySelector('.copy'))
 }
 function renderPins(){
- id('pins').innerHTML=prefs.pins.map(k=>'<button title="'+tr(toolInfo[k][0])+'" data-tool="'+k+'" aria-pressed="'+(mode===k)+'">'+icon(k)+'</button>').join('')
+ id('pins').innerHTML=prefs.pins.map(k=>'<button title="'+tr(toolInfo[k][0])+'" data-tool="'+k+'" aria-pressed="'+(mode===k)+'">'+toolIcon(k)+'</button>').join('')
  for(const b of id('pins').children)b.onclick=()=>tab(b.dataset.tool)
 }
 const fold=s=>s.toLowerCase().normalize('NFD').replace(/\p{M}/gu,'')
-const searchAliases={player:'player vlc spotify youtube audio musica video tocar ouvir assistir reproduzir',handbrake:'handbrake transcode reduzir video encode', 
+const searchAliases={player:'player vlc spotify youtube audio musica video tocar ouvir assistir reproduzir',handbrake:'handbrake transcode reduzir video encode x264 x265 hevc av1 mkv webm bitrate nvenc', 
  pack:'compactar compress archive compactar carpeta zip 7z winrar',extract:'extrair descompactar unzip rar zip extract descomprimir',
  password:'cofre vault guardar senhas contraseña clave bóveda gerador password generator',scan:'clamav antivirus vírus virustotal malware verificar proteção protección',
  inspector:'inspecionar mídia analisar codecs fps resolução metadados bitrate media inspector',pdf:'juntar unir girar páginas merge split rotate pdf',
@@ -60,7 +70,7 @@ function matchesQuery(){
  const words=q.split(' ')
  return catalog.map(k=>{
   const names=[k,...toolInfo[k].slice(0,2).map(tr)].map(normalizeSearch)
-  const aliases=normalizeSearch([searchAliases[k],formats[k],k==='craft'?creative.flat().join(' '):''].join(' '))
+  const aliases=normalizeSearch([searchAliases[k],formats[k],k==='craft'?creative.filter(([name])=>!installedArts[name.toLowerCase()]).flat().join(' '):''].join(' '))
   const detail=normalizeSearch([tr(toolInfo[k][2]),tr(blurbs[k]||'')].join(' '))
   const hay=[...names,aliases,detail].join(' ')
   if(!words.every(w=>hay.includes(w)))return null
@@ -173,7 +183,7 @@ function suggest(){
   b.type='button';b.tabIndex=-1;b.id='suggest-'+k;b.dataset.tool=k
   b.setAttribute('role','option')
   b.innerHTML='<span class="scene">'+thumb(k)+'</span><span><strong></strong><small></small></span>'+icon('arrow')
-  const editor=k==='craft'&&creative.find(([name])=>normalizeSearch(name).includes(query))
+  const editor=k==='craft'&&creative.find(([name])=>!installedArts[name.toLowerCase()]&&normalizeSearch(name).includes(query))
   b.querySelector('strong').textContent=editor?editor[0]:tr(toolInfo[k][0])
   b.querySelector('small').textContent=!toolActive(k)?tr('Instalar em Configurações'):editor?tr('Estúdio criativo'):tr(blurbs[k]||toolInfo[k][2])
   b.onmousedown=e=>e.preventDefault()

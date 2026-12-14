@@ -1,6 +1,7 @@
 #![windows_subsystem = "windows"]
 mod drive;
 mod media;
+mod handbrake;
 mod startup;
 mod distribution;
 mod artcraft;
@@ -728,7 +729,7 @@ fn main() {
         .unwrap();
     if smoke {
         thread::spawn(|| {
-            thread::sleep(Duration::from_secs(12));
+            thread::sleep(Duration::from_secs(if std::env::var_os("DM_TEST_LINK").is_some(){48}else{12}));
             std::process::exit(2);
         });
     }
@@ -771,10 +772,9 @@ fn main() {
                     return wry::http::Response::builder().header("Content-Type","image/webp").body(std::borrow::Cow::Owned(bytes)).unwrap()
                 }
             }
-            if let Some(svg)=match key{"player"=>Some(include_bytes!("art/player.svg").as_slice()),"handbrake"=>Some(include_bytes!("art/handbrake.svg").as_slice()),_=>None}{
-                return wry::http::Response::builder().header("Content-Type","image/svg+xml").body(std::borrow::Cow::Borrowed(svg)).unwrap()
-            }
             let bytes: &[u8] = match req.uri().path() {
+                "/player" => include_bytes!("art/player.webp"),
+                "/handbrake" => include_bytes!("art/handbrake.webp"),
                 "/password" => include_bytes!("art/password.webp"),
                 "/craft" => include_bytes!("art/craft.webp"),
                 "/pdf" => include_bytes!("art/pdf.webp"),
@@ -797,9 +797,9 @@ fn main() {
         })
         .with_asynchronous_custom_protocol("dmstream".into(), |_,req,responder|media::serve(req,responder))
         .with_asynchronous_custom_protocol("dmimage".into(), |_,req,responder|preview::serve(req,responder))
-        .with_initialization_script(&format!("window.craftIcons={};window.craftInstalled={};",artcraft::icons(),artcraft::inventory(&studio::root().unwrap())))
-        .with_initialization_script(&format!("window.toolState={};",modules::state(std::env::current_exe().unwrap().parent().unwrap())))
-        .with_initialization_script(&format!("window.autoStart={auto_start};window.justUpdated={updated};window.defaultFeed={default_feed};window.appVersion='{ver}';window.saved={state};window.smoke={smoke};"))
+        .with_initialization_script(&format!("if(window===window.top){{window.craftIcons={};window.craftInstalled={};}}",artcraft::icons(),artcraft::inventory(&studio::root().unwrap())))
+        .with_initialization_script(&format!("if(window===window.top){{window.toolState={};}}",modules::state(std::env::current_exe().unwrap().parent().unwrap())))
+        .with_initialization_script(&format!("if(window===window.top){{window.autoStart={auto_start};window.justUpdated={updated};window.defaultFeed={default_feed};window.appVersion='{ver}';window.saved={state};window.smoke={smoke};}}"))
         .with_html({
             let mut html=include_str!("index.html")
                 .replace("/*SETTINGS_STYLE*/",include_str!("settings.css"))
@@ -815,6 +815,7 @@ fn main() {
                 .replace("/*EXTRAS_SCRIPT*/",include_str!("extras.js"))
                 .replace("/*UPDATE_VIEW*/",include_str!("update-view.js"))
                 .replace("/*MEDIA_SCRIPT*/",include_str!("media.js"))
+                .replace("/*HB_PROFILES*/[]",&serde_json::to_string(&handbrake::PRESETS.lines().collect::<Vec<_>>()).unwrap())
                 .replace("/*VAULT_SCRIPT*/",include_str!("vault.js"))
                 .replace("/*LAUNCHER_SCRIPT*/",include_str!("launcher.js"))
                 .replace("/*I18N*/",include_str!("i18n.js"))
@@ -827,6 +828,7 @@ fn main() {
                     let clip=media::register(Path::new(&file));
                     html.push_str(&format!("<script>window.testMedia={};window.testClip={}</script>",json!(file),json!(clip)));
                 }
+                if std::env::var_os("DM_TEST_LINK").is_some(){html.push_str("<script>window.testLink=true</script>");}
                 html.push_str(include_str!("check-ui.html"));
             }
             html
@@ -839,6 +841,7 @@ fn main() {
             true
         })
         .with_ipc_handler(move |req| {
+            if matches!(req.uri().scheme_str(),Some("https"|"http")) {return}
             if let Ok(v) = serde_json::from_str::<V>(req.body()) {
                 if s(&v,"action")=="startup"{
                     if let Some(enabled)=v["enabled"].as_bool(){
@@ -916,6 +919,7 @@ fn main() {
     events.run(move |e, _, flow| {
         *flow = ControlFlow::Wait;
         match e {
+            Event::LoopDestroyed=>media::clear_cache(),
             Event::UserEvent(v) if v.get("attachEditor").is_some()=>{
                 if dock.is_none(){dock=studio::Dock::attach(&window,&v)}
                 let response=if dock.as_ref().is_some_and(|d|v["pid"]==d.pid){json!({"craftDocked":v["name"]})}else{json!({"craftExternal":v["name"],"fallback":true})};

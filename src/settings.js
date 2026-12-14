@@ -32,7 +32,7 @@ function topPanel(name,k){
  return '<div class="top row"><h2 class="row">'+icon(k)+tr(name)+'</h2><button class="compact closePanel" title="'+tr('Fechar')+'" aria-label="'+tr('Fechar')+'" onclick="this.closest(&quot;dialog&quot;).close()">'+icon('close')+'</button></div>'
 }
 let addingTool=''
-function toolActive(k){return k==='craft'||window.smoke||!window.toolState||window.toolState.tools[k]?.active===true}
+function toolActive(k){return k==='craft'||!!window.craftInstalled?.[k]||window.smoke||!window.toolState||window.toolState.tools[k]?.active===true}
 function addTool(k){
  if(busy||addingTool||craftWork)return
  addingTool=k;renderSettings();send({action:'addTool',tool:k})

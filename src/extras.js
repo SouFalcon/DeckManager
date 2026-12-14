@@ -7,7 +7,7 @@ const creative=[
  ['DeckCraft','Apresentações','De','#ff8065'],['GridCraft','Planilhas e análise de dados','Gr','#67d8a2']
 ]
 const editorsById=Object.fromEntries(creative.map(a=>[a[0].toLowerCase(),a]))
-const installedArts=window.craftInstalled||{}, releases={}, restartSet=new Set()
+const installedArts=(window.craftInstalled??={}), releases={}, restartSet=new Set()
 let craftWork='',openingEditor='',craftQuery=false
 paths.password='M13 9a5 5 0 1 1 4 5L12 19H9V22H3V16L12 7 M17 7h.1'
 paths.craft='M3 4h8v8H3z M14 4h7v7h-7z M3 15h7v6H3z M14 14h7v7h-7z'
@@ -130,6 +130,7 @@ function artMessage(v){
  const k=v.craftDone;craftWork='';installedArts[k]=v.version;delete releases[k]
  notes=notes.filter(n=>n.art!==k)
  if(v.restart)restartSet.add(k)
+ registerEditors();refreshLauncher()
  notify({kind:'craft',category:'updates',ok:1,editor:k,reboot:v.restart})
  save();renderFeed()
  }else if(v.craftError){craftWork='';openingEditor='';alert(tr(v.craftError))}

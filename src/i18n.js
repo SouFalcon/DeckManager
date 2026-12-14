@@ -1,5 +1,7 @@
-const translations=new Map(`Reproduza músicas e vídeos locais sem anúncios.|Play local music and videos without ads.|Reproduce música y vídeos locales sin anuncios.
-Converta vídeos para MP4 com o HandBrakeCLI.|Convert videos to MP4 with HandBrakeCLI.|Convierte vídeos a MP4 con HandBrakeCLI.
+const translations=new Map(`Músicas e vídeos em fila|Music and video queue|Cola de música y vídeos
+Conversão de vídeo em lote|Batch video encoding|Conversión de vídeo por lotes
+Reproduza arquivos ou links e confira os codecs de cada arquivo.|Play files or links and inspect local codecs.|Reproduce archivos o enlaces y consulta los códecs de cada archivo.
+Converta vídeos para MP4, MKV ou WebM com perfis prontos ou personalizados.|Convert videos to MP4, MKV or WebM with presets or custom settings.|Convierte vídeos a MP4, MKV o WebM con perfiles o ajustes personalizados.
 Iniciar com o Windows|Start with Windows|Iniciar con Windows
 Abrir o DeckManager ao entrar na sua conta do Windows.|Open DeckManager when you sign in to Windows.|Abrir DeckManager al iniciar sesión en Windows.
 Não foi possível alterar a inicialização no Windows.|Could not change the Windows startup setting.|No se pudo cambiar el inicio con Windows.
