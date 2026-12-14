@@ -77,10 +77,7 @@ function runNextHB(){
 function hbTask(all=false){
  if(mediaBusy)return
  const custom=!id('hbCustom').hidden,hb=hbValues()
- if(custom&&hb.control==='bitrate'){
-  const kb=document.querySelector('[data-hb=kbps]')
-  if(!kb.checkValidity()){id('hbNav').firstChild.click();kb.reportValidity();return}
- }
+ if(custom&&!id('hbSettings').validProfile())return
  show('hbBar',true);id('hbProgress').removeAttribute('value');id('hbPercent').textContent=''
  mediaBusy=busy=true
  for(const el of document.querySelectorAll('#toolWork button,#toolOptions button,#toolOptions select,#hbSettings select,#hbSettings input'))el.disabled=el.id!=='hbCancel'
@@ -137,34 +134,71 @@ function hbControls(work){
  const both=word('Formato','Format','Formato')
  const panel=document.createElement('div')
  panel.id='hbSettings';work.append(panel)
- panel.innerHTML='<div class="hbTabs" id="hbModes"><button aria-pressed="true">'+word('Perfis prontos','Presets','Perfiles')+'</button><button aria-pressed="false">'+word('Personalizado','Custom','Personalizado')+'</button></div>'+
+ const num=(key,label,min,max,start)=>'<label>'+label+'<input type="number" required data-hb="'+key+'" min="'+min+'" max="'+max+'" value="'+start+'"></label>'
+ const auto=['auto',word('Automático','Auto','Automático')]
+ tabs.push(word('Trecho','Time range','Fragmento'))
+ panel.innerHTML='<div class="hbTabs" id="hbModes">'+[
+  ['handbrake',word('Perfis prontos','Presets','Perfiles')],
+  ['gear',word('Personalizado simples','Simple custom','Personalizado simple')],
+  ['convert',word('Personalizado avançado','Advanced custom','Personalizado avanzado')]
+ ].map(([key,title])=>'<button>'+icon(key)+title+'</button>').join('')+'</div>'+
  '<div id="hbQuick"><h3></h3><p>'+word('Escolha um perfil na configuração ou ajuste os parâmetros no modo Personalizado.','Choose a preset in settings or tune parameters in Custom mode.','Elige un perfil en configuración o ajusta los parámetros en el modo personalizado.')+'</p></div>'+
- '<div id="hbCustom" hidden><div class="hbTabs" id="hbNav">'+tabs.map(t=>'<button>'+t+'</button>').join('')+'</div>'+
+ '<div id="hbCustom" hidden><div id="hbSimple" hidden><h3>'+word('Qual é a prioridade?','What matters most?','¿Qué es lo más importante?')+'</h3><div id="hbIntent" class="hbTabs">'+
+ [word('Arquivo menor','Smaller file','Menor tamaño'),word('Equilíbrio','Balanced','Equilibrio'),word('Mais detalhes','More detail','Más detalle')].map((t,i)=>'<button>'+t+'<small>RF '+[28,22,18][i]+'</small></button>').join('')+'</div>'+
+ '<div class="hbSimpleGrid"></div><p>'+word('O vídeo mantém a proporção e os FPS originais. A primeira faixa de áudio é convertida em estéreo.','Keeps the original aspect ratio and frame rate. Converts the first audio track to stereo.','Se conservan la proporción y los FPS originales. La primera pista de audio se convierte a estéreo.')+'</p></div>'+
+ '<div id="hbAdvanced"><div class="hbTabs" id="hbNav">'+tabs.map(t=>'<button>'+t+'</button>').join('')+'</div>'+
  '<div class="hbPanel">'+select('format',both,[['mp4','MP4'],['mkv','MKV'],['webm','WebM']])+select('video','Codec',[])+
  select('speed',word('Velocidade','Speed','Velocidad'),[['fast',word('Rápida','Fast','Rápida')],['medium',word('Equilibrada','Balanced','Equilibrada')],['slow',word('Lenta','Slow','Lenta')]],'medium')+
  select('fps','FPS',[['source',source],'23.976','24','25','29.97','30','48','50','59.94','60','120'])+
  select('control',word('Controle de taxa','Rate control','Control de tasa'),[['quality',word('Qualidade constante','Constant quality','Calidad constante')],['bitrate',word('Bitrate médio','Average bitrate','Bitrate medio')]])+
  '<label>RF · <output id="hbRF">22</output><input type="range" min="0" max="51" value="22" data-hb="quality"></label>'+
  '<label>kb/s<input type="number" min="100" max="200000" value="4500" required data-hb="kbps"></label>'+
- '<p class="hbHint" id="hbHint"></p>'+
+ select('profile',word('Perfil H.264','H.264 profile','Perfil H.264'),[auto,'baseline','main','high'])+
+ select('tune',word('Tipo de conteúdo','Content tuning','Tipo de contenido'),[auto,['film',word('Cinema','Film','Cine')],['animation',word('Animação','Animation','Animación')],['grain',word('Preservar grão','Preserve grain','Conservar grano')],['stillimage',word('Imagem fixa','Still image','Imagen fija')],['fastdecode',word('Decodificação rápida','Fast decoding','Decodificación rápida')],['zerolatency',word('Baixa latência','Low latency','Baja latencia')]])+
+ '<p class="hbHint" id="hbHint"></p>'+check('turbo',word('1ª passagem rápida','Turbo first pass','Primera pasada rápida'))+
  check('twoPass',word('Duas passagens','Two passes','Dos pasadas'))+check('cfr',word('FPS constante','Constant FPS','FPS constantes'))+check('web',word('Otimizar para web','Web optimized','Optimizar para web'),true)+check('chapters',word('Marcadores de capítulos','Chapter markers','Marcadores de capítulos'),true)+check('meta',word('Copiar metadados','Copy metadata','Copiar metadatos'))+'</div>'+
  '<div class="hbPanel">'+select('height',word('Altura máxima','Maximum height','Altura máxima'),[['source',source],...['2160','1440','1080','720','576','480','360'].map(h=>[h,h+'p'])])+
  select('crop',word('Recorte de bordas','Edge crop','Recorte de bordes'),[['none',word('Sem recorte','No crop','Sin recorte')],['auto',word('Automático','Auto','Automático')],['conservative',word('Conservador','Conservative','Conservador')]])+
  select('angle',word('Rotação','Rotation','Rotación'),['0','90','180','270'].map(x=>[x,x+'°']))+check('flip',word('Espelhar horizontalmente','Flip horizontally','Voltear horizontalmente'))+
- '<p class="hbHint">'+word('A altura limita o tamanho sem ampliar o original. A proporção é preservada.','Height caps the output without upscaling. Aspect ratio is preserved.','La altura limita el tamaño sin ampliar el original. Se mantiene la proporción.')+'</p></div>'+
+ check('limitWidth',word('Limitar largura','Limit width','Limitar ancho'))+num('width',word('Largura máxima','Max width','Ancho máximo')+' · px',32,16384,1920)+
+ ['top','bottom','left','right'].map((k,i)=>num(k,[word('Topo','Top','Arriba'),word('Base','Bottom','Abajo'),word('Esquerda','Left','Izquierda'),word('Direita','Right','Derecha')][i]+' · px',0,8192,0)).join('')+
+ '<p class="hbHint">'+word('Recorte as bordas em pixels. Os limites de largura e altura preservam a proporção.','Crop edges in pixels. Width and height limits preserve aspect ratio.','Recorta bordes en píxeles. Los límites de tamaño mantienen la proporción.')+'</p></div>'+
  '<div class="hbPanel">'+select('audio',word('Faixa de áudio','Audio track','Pista de audio'),[...tracks,['all',word('Todas','All','Todas')],['none',word('Sem áudio','No audio','Sin audio')]])+select('codec','Codec',[])+
  select('ab','Bitrate · kb/s',['96','128','160','192','256','320','448'],'160')+
  select('mix',word('Canais','Channels','Canales'),[['mono','Mono'],['stereo','Stereo'],['5point1','5.1']],'stereo')+
+ select('rate',word('Amostragem','Sample rate','Muestreo')+' · kHz',[auto,'32','44.1','48'])+num('gain',word('Ganho','Gain','Ganancia')+' · dB',-20,20,0)+check('align',word('Alinhar áudio e vídeo','Align audio and video','Alinear audio y vídeo'))+
  '<p class="hbHint">'+word('Confira as faixas no Media Inspector. Escolha um número que exista no vídeo.','Check track numbers in Media Inspector. Choose an existing track.','Comprueba las pistas en Media Inspector y elige una pista existente.')+'</p></div>'+
  '<div class="hbPanel">'+select('sub',word('Faixa de legenda','Subtitle track','Pista de subtítulos'),[['none',none],...tracks])+
- check('burn',word('Gravar na imagem','Burn into video','Incrustar en el vídeo'),true)+
+ check('burn',word('Gravar na imagem','Burn into video','Incrustar en el vídeo'),true)+check('defaultSub',word('Legenda padrão','Default subtitle','Subtítulo predeterminado'))+
  '<p class="hbHint">'+word('Escolha uma faixa existente no arquivo. No WebM, a legenda é gravada no vídeo. Para alternar a legenda, prefira MKV.','Select an existing track. WebM burns subtitles into the video. Use MKV for switchable subtitles.','Elige una pista existente. WebM incrusta los subtítulos. Usa MKV para poder desactivarlos.')+'</p></div>'+
  '<div class="hbPanel">'+select('noise',word('Reduzir ruído · HQDN3D','Denoise · HQDN3D','Reducir ruido · HQDN3D'),[['none',none],['ultralight',word('Muito leve','Very light','Muy leve')],['light',word('Leve','Light','Leve')],['medium',word('Médio','Medium','Medio')],['strong',word('Forte','Strong','Fuerte')]])+check('decomb',word('Desentrelaçar · Decomb','Deinterlace · Decomb','Desentrelazar · Decomb'))+check('gray',word('Preto e branco','Grayscale','Blanco y negro'))+'</div>'+
- '<div class="hbSave"><button id="hbStore">'+word('Salvar perfil','Save profile','Guardar perfil')+'</button><button id="hbLoad">'+word('Usar perfil salvo','Use saved profile','Usar perfil guardado')+'</button><button id="hbReset">'+word('Restaurar padrões','Reset defaults','Restablecer ajustes')+'</button></div></div>'
+ '<div class="hbPanel">'+check('segment',word('Converter só um trecho','Encode a section','Convertir un fragmento'))+num('start',word('Início','Start','Inicio')+' · s',0,604800,0)+num('duration',word('Duração','Duration','Duración')+' · s',1,604800,30)+'<p class="hbHint" id="hbTime"></p></div></div>'+
+ '<div class="hbSave"><button id="hbStore">'+icon('check')+word('Salvar perfil','Save profile','Guardar perfil')+'</button><button id="hbLoad">'+word('Usar perfil salvo','Use saved profile','Usar perfil guardado')+'</button><button id="hbReset">'+word('Restaurar padrões','Reset defaults','Restablecer ajustes')+'</button></div></div>'
  const f=k=>panel.querySelector('[data-hb="'+k+'"]')
+ f('crop').add(new Option(word('Manual · pixels','Manual · pixels','Manual · píxeles'),'custom'))
+ const sharp=f('noise').parentElement.cloneNode(true)
+ sharp.firstChild.textContent=word('Nitidez','Sharpness','Nitidez')+' · Unsharp'
+ sharp.querySelector('select').dataset.hb='sharp'
+ f('noise').parentElement.after(sharp)
+ const grid=panel.querySelector('.hbSimpleGrid')
+ grid.innerHTML=(select('format',both,[['mp4','MP4 · H.264'],['mkv','MKV · H.265'],['webm','WebM · VP9']])+select('height',word('Altura máxima','Max height','Altura máxima'),[['source',source],'2160','1440','1080','720','480'])+f('speed').parentElement.outerHTML+select('ab',word('Áudio','Audio','Audio')+' · kb/s',['96','128','160','192','256'],'160')).replaceAll('data-hb=','data-simple=')
+ const simple=k=>grid.querySelector('[data-simple="'+k+'"]')
+ panel.simpleValues=()=>{
+  const format=simple('format').value
+  return {simple:true,format,video:{mp4:'x264',mkv:'x265',webm:'VP9'}[format],speed:simple('speed').value,control:'quality',quality:Number(id('hbIntent').dataset.rf),height:simple('height').value,fps:'source',crop:'none',angle:'0',noise:'none',web:true,chapters:true,audio:'1',codec:format==='webm'?'opus':'av_aac',mix:'stereo',ab:simple('ab').value,sub:'none'}
+ }
  const visible=(k,x)=>f(k).parentElement.hidden=!x
  const choose=(group,i)=>[...id(group).children].forEach((el,j)=>el.setAttribute('aria-pressed',String(i===j)))
  const page=i=>{choose('hbNav',i);panel.querySelectorAll('.hbPanel').forEach((el,j)=>el.hidden=i!==j)}
+ panel.validProfile=()=>{
+  if(!id('hbSimple').hidden)return true
+  for(const input of panel.querySelectorAll('input[type=number]')){
+   if(input.parentElement.hidden||input.checkValidity())continue
+   page([...panel.querySelectorAll('.hbPanel')].indexOf(input.closest('.hbPanel')))
+   input.reportValidity();return false
+  }
+  return true
+ }
  const videoNames={x264:'H.264 · x264',x265:'H.265 · x265',x265_10bit:'H.265 · 10-bit',svt_av1:'AV1 · SVT',svt_av1_10bit:'AV1 · 10-bit',VP9:'VP9',nvenc_h264:'H.264 · NVIDIA NVENC',nvenc_h265:'H.265 · NVIDIA NVENC'}
  const audioNames={av_aac:'AAC',ac3:'AC3',mp3:'MP3',opus:'Opus',flac16:'FLAC 16-bit',vorbis:'Vorbis'}
  function formats(){
@@ -175,30 +209,48 @@ function hbControls(work){
  }
  function update(){
   const h=hbValues(),custom=!id('hbCustom').hidden,quality=h.control==='quality'
+  if(!h.simple){
+  visible('profile',h.video==='x264');visible('tune',h.video==='x264')
+  visible('turbo',!quality&&h.twoPass&&h.video.startsWith('x26'))
+  visible('width',h.limitWidth)
+  for(const k of ['top','bottom','left','right'])visible(k,h.crop==='custom')
+  for(const k of ['rate','gain','align'])visible(k,h.audio!=='none')
+  visible('defaultSub',h.sub!=='none'&&!h.burn&&h.format!=='webm')
+  visible('start',h.segment);visible('duration',h.segment)
+  id('hbTime').textContent=h.segment?word('Trecho','Section','Fragmento')+' · '+h.start+' s → '+(h.start+h.duration)+' s · '+word('Aplicado a cada vídeo da fila.','Applied to each queued video.','Se aplica a cada vídeo de la cola.'):word('O vídeo inteiro será convertido.','The entire video will be encoded.','Se convertirá todo el vídeo.')
   visible('quality',quality);visible('kbps',!quality);visible('web',h.format==='mp4')
   visible('twoPass',!quality&&/^(x26|VP9)/.test(h.video))
   visible('burn',h.sub!=='none'&&h.format!=='webm')
   for(const key of ['codec','mix','ab'])visible(key,h.audio!=='none'&&(key!=='ab'||h.codec!=='flac16'))
   id('hbRF').textContent=h.quality
   id('hbHint').textContent=(quality?word('RF menor aumenta a qualidade e tende a criar arquivos maiores.','Lower RF increases quality and usually file size.','Un RF menor aumenta la calidad y normalmente el tamaño.'):word('O bitrate controla o tamanho médio do vídeo.','Bitrate controls average video size.','El bitrate controla el tamaño medio del vídeo.'))+(h.video.startsWith('nvenc')?word(' Exige GPU NVIDIA compatível.',' Requires a compatible NVIDIA GPU.',' Requiere una GPU NVIDIA compatible.'):'')
+  }
   const profile=presets.value
   id('hbQuick').querySelector('h3').textContent=profile
   id('hbSummary').textContent=custom?[h.format.toUpperCase(),videoNames[h.video],h.height==='source'?source:h.height+'p',quality?'RF '+h.quality:h.kbps+' kb/s',h.audio==='none'?none:audioNames[h.codec]].join('  ·  '):(profile.includes(' MKV ')?'MKV':'MP4')+'  ·  '+profile
  }
- function modeSelect(custom){
-  choose('hbModes',+custom);show('hbQuick',!custom);show('hbCustom',custom);show('hbPresetLabel',!custom);update()
+ function modeSelect(i){
+  choose('hbModes',i);show('hbQuick',!i);show('hbCustom',!!i);show('hbPresetLabel',!i)
+  show('hbSimple',i===1);show('hbAdvanced',i===2);show('hbLoad',!!(i===1?prefs.hbSimple:prefs.hbCustom));update()
  }
- panel.querySelectorAll('#hbModes button').forEach((b,i)=>b.onclick=()=>modeSelect(!!i))
+ function intent(rf){id('hbIntent').dataset.rf=rf;choose('hbIntent',[28,22,18].indexOf(rf))}
+ intent(22)
+ panel.querySelectorAll('#hbIntent button').forEach((b,i)=>b.onclick=()=>{intent([28,22,18][i]);update()})
+ panel.querySelectorAll('#hbModes button').forEach((b,i)=>b.onclick=()=>modeSelect(i))
  panel.querySelectorAll('#hbNav button').forEach((b,i)=>b.onclick=()=>page(i))
  panel.oninput=e=>{if(e.target===f('format'))formats();update()}
  presets.onchange=update
  show('hbLoad',!!prefs.hbCustom)
  id('hbStore').onclick=()=>{
-  if(f('control').value==='bitrate'&&!f('kbps').checkValidity()){page(0);f('kbps').reportValidity();return}
-  prefs.hbCustom=hbValues();save();show('hbLoad',true)
+  if(!panel.validProfile())return
+  prefs[id('hbSimple').hidden?'hbCustom':'hbSimple']=hbValues();save();show('hbLoad',true)
   id('mediaStatus').textContent=word('Perfil personalizado salvo neste computador.','Custom profile saved on this computer.','Perfil personalizado guardado en este equipo.')
  }
  id('hbLoad').onclick=()=>{
+  if(!id('hbSimple').hidden){
+   for(const e of grid.querySelectorAll('select'))e.value=prefs.hbSimple[e.dataset.simple]
+   intent(prefs.hbSimple.quality);update();return
+  }
   const stored=prefs.hbCustom
   if(!stored)return
   f('format').value=stored.format;formats()
@@ -209,10 +261,17 @@ function hbControls(work){
   }
   page(0);update()
  }
- id('hbReset').onclick=()=>{panel.remove();hbControls(work);id('hbModes').lastChild.click()}
- formats();page(0);modeSelect(false)
+ id('hbReset').onclick=()=>{
+  if(!id('hbSimple').hidden){for(const e of grid.querySelectorAll('select'))e.value=e.dataset.simple==='ab'?'160':e.dataset.simple==='speed'?'medium':e.options[0].value;intent(22);update();return}
+  const savedGrid=[...grid.querySelectorAll('select')].map(e=>e.value),rf=id('hbIntent').dataset.rf
+  panel.remove();hbControls(work);id('hbModes').lastChild.click()
+  document.querySelectorAll('.hbSimpleGrid select').forEach((e,i)=>e.value=savedGrid[i])
+  id('hbIntent').children[[28,22,18].indexOf(Number(rf))].click()
+ }
+ formats();page(0);modeSelect(0)
 }
 function hbValues(){
+ if(!id('hbSimple').hidden)return id('hbSettings').simpleValues()
  return Object.fromEntries([...document.querySelectorAll('#hbSettings [data-hb]')].map(e=>[e.dataset.hb,e.type==='checkbox'?e.checked:['range','number'].includes(e.type)?Number(e.value):e.value]))
 }
 

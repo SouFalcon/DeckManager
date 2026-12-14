@@ -67,15 +67,30 @@ pub fn options(v: &V) -> R<(String, Vec<String>)> {
         speed.into(),
     ];
     macro_rules! add {($($a:expr),+)=>{{$(args.push(($a).to_string());)+}}}
+    if video == "x264" {
+        for (key, flag, values) in [
+            ("tune","--encoder-tune",&["film","animation","grain","stillimage","fastdecode","zerolatency"][..]),
+            ("profile","--encoder-profile",&["baseline","main","high"][..]),
+        ] {
+            if !matches!(s(h,key), "" | "auto") { add!(flag,choice(h,key,values)?) }
+        }
+    }
+    if h["align"] == true { add!("--align-av") }
+    if h["segment"] == true {
+        add!("--start-at",format!("seconds:{}",number(h,"start",0,604800)?));
+        add!("--stop-at",format!("seconds:{}",number(h,"duration",1,604800)?));
+    }
     match choice(h, "control", &["quality", "bitrate"])? {
         "quality" => add!("-q", number(h, "quality", 0, 51)?),
         _ => {
             add!("-b", number(h, "kbps", 100, 200000)?);
             if h["twoPass"] == true && matches!(video, "x264" | "x265" | "x265_10bit" | "VP9") {
-                add!("--multi-pass")
+                add!("--multi-pass");
+                if h["turbo"] == true && video != "VP9" {add!("--turbo")}
             }
         }
     }
+    if h["limitWidth"] == true {add!("-X",number(h,"width",32,16384)?)}
     let height = choice(
         h,
         "height",
@@ -101,10 +116,16 @@ pub fn options(v: &V) -> R<(String, Vec<String>)> {
     } else {
         "--pfr"
     });
-    add!(
-        "--crop-mode",
-        choice(h, "crop", &["auto", "conservative", "none"])?
-    );
+    if s(h,"crop")=="custom" {
+        let sides=["top","bottom","left","right"].map(|k|number(h,k,0,8192))
+            .into_iter().collect::<R<Vec<_>>>()?;
+        add!("--crop-mode","custom","--crop",sides.join(":"))
+    } else {
+        add!("--crop-mode",choice(h, "crop", &["auto", "conservative", "none"])?)
+    }
+    if !matches!(s(h,"sharp"),""|"none") {
+        add!(format!("--unsharp={}",choice(h,"sharp",&["ultralight","light","medium","strong"])?))
+    }
     let angle = choice(h, "angle", &["0", "90", "180", "270"])?;
     if angle != "0" || h["flip"] == true {
         add!(format!(
@@ -146,6 +167,13 @@ pub fn options(v: &V) -> R<(String, Vec<String>)> {
         add!("-a", track)
     }
     if track != "none" {
+        if !matches!(s(h,"rate"),""|"auto") {
+            add!("-R",choice(h,"rate",&["32","44.1","48"])?)
+        }
+        if !h["gain"].is_null() {
+            let gain=h["gain"].as_i64().filter(|n|(-20..=20).contains(n)).ok_or("HandBrake · dB")?;
+            if gain!=0 {add!("--gain",gain)}
+        }
         let codec = choice(
             h,
             "codec",
@@ -174,7 +202,8 @@ pub fn options(v: &V) -> R<(String, Vec<String>)> {
         if h["burn"] == true || ext == "webm" {
             add!("--subtitle-burned=1")
         } else {
-            add!("--subtitle-burned=none")
+            add!("--subtitle-burned=none");
+            if h["defaultSub"] == true {add!("--subtitle-default=1")}
         }
     }
     Ok((ext.into(), args))

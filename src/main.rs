@@ -817,7 +817,7 @@ fn main() {
                 .replace("/*CRYPTO*/",include_str!("crypto.js"))
                 .replace("/*LAUNCHER_STYLE*/",include_str!("launcher.css"))
                 .replace("/*EXTRAS_STYLE*/",include_str!("extras.css"))
-                .replace("/*EXTRAS_SCRIPT*/",include_str!("extras.js"))
+                .replace("/*EXTRAS_SCRIPT*/",concat!(include_str!("extras.js"),"\n",include_str!("inspector.js")))
                 .replace("/*UPDATE_VIEW*/",include_str!("update-view.js"))
                 .replace("/*MEDIA_SCRIPT*/",include_str!("media.js"))
                 .replace("/*HB_PROFILES*/[]",&serde_json::to_string(&handbrake::PRESETS.lines().collect::<Vec<_>>()).unwrap())

@@ -219,6 +219,7 @@ fn youtube(key:&str,audio:bool)->R<String>{
 }
 pub fn handle(v: &V, p: &Proxy) -> R<()> {
     let op = s(v, "op");
+    if !matches!(op, "forget" | "state" | "encode") { return Err("Player indisponível".into()); }
     if op == "forget" {
         if let Ok(mut map) = FILES.lock() {
             for id in v["ids"]
@@ -350,6 +351,20 @@ mod tests {
             let probe=cmd("engines/runtime/ffprobe.exe").args(["-v","error","-show_entries","stream=codec_name","-of","csv=p=0"]).arg(&dest).stdout(Stdio::piped()).output()?;
             assert!(String::from_utf8_lossy(&probe.stdout).contains(expected));
         }
+        let advanced=json!({"preset":"custom","hb":{
+            "format":"mp4","video":"x264","speed":"fast","control":"quality","quality":21,
+            "height":"source","limitWidth":true,"width":320,"fps":"source","crop":"custom",
+            "left":4,"top":2,"right":4,"bottom":2,"angle":"0","noise":"none","sharp":"light",
+            "tune":"film","profile":"high","segment":true,"start":1,"duration":1,
+            "audio":"1","codec":"av_aac","mix":"stereo","ab":"160","sub":"none",
+            "align":true,"rate":"44.1","gain":-2
+        }});
+        let out=encode(&dir.join(CLI), &src,&advanced,&tmp.0,None)?;
+        let probe=cmd("engines/runtime/ffprobe.exe").args(["-v","error","-show_entries","stream=width,sample_rate:format=duration","-of","json"]).arg(out).stdout(Stdio::piped()).output()?;
+        let info:V=serde_json::from_slice(&probe.stdout)?;
+        assert_eq!(info["streams"][0]["width"],320);
+        assert_eq!(info["streams"][1]["sample_rate"],"44100");
+        assert!((s(&info["format"],"duration").parse::<f64>()?-1.0).abs()<0.2);
         req["hb"]["video"]=json!("x264");
         assert!(handbrake::options(&req).is_err());
         req["hb"]["format"]=json!("mkv");

@@ -329,12 +329,13 @@ fn auto_update(path:&Path,test:bool,progress:impl Fn(Value))->R<()> {
         thread::sleep(std::time::Duration::from_millis(100));
     }
     let file=path.join("engines/tools.json");
-    let keys:Vec<String>=if file.try_exists()? {
+    let mut keys:Vec<String>=if file.try_exists()? {
         serde_json::from_slice(&fs::read(file)?)?
     } else {
         modules::state(path)["tools"].as_object().unwrap().iter()
             .filter(|(_,t)|t["selected"]==true).map(|(k,_)|k.clone()).collect()
     };
+    keys.retain(|k| k != "player");
     if keys.iter().any(|k|!modules::TOOLS.contains(&k.as_str())){return Err("Seleção de ferramentas inválida.".into())}
     install(path,false,test,keys,progress)
 }

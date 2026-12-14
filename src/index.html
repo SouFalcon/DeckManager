@@ -117,6 +117,7 @@ let current=0,currentName="";let mode='pack',items=[],dest='',busy=false,total=0
 const send=obj=>window.ipc.postMessage(JSON.stringify({...obj,mode}))
 const pick=kind=>send({action:'pick',kind}),openDest=()=>{const folder=dest||originFolder();if(folder)send({action:'open',dest:folder});else pick('dest')}
 function tab(m){
+ if(m==='player')return
  if(busy||lab?.waiting)return
  if(m==='craft')return openStudio()
  if(editorsById[m]&&installedArts[m])return restartSet.size?openStudio():launchArt(m)

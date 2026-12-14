@@ -14,15 +14,15 @@
  keypress('Escape');check(results.hidden&&!search.value&&!browsing)
  find('media insp');keypress('Enter');check(mode==='inspector'&&results.hidden);tab('home')
  find('photocraft');check(results.firstChild.dataset.tool==='craft');closeResults()
- id('allTools').click();check(browsing&&id('tiles').children.length===15)
+ id('allTools').click();check(browsing&&id('tiles').children.length===catalog.length)
  await Promise.all([...id('tiles').querySelectorAll('img')].map(img=>img.decode()))
  const pin=()=>id('tiles').querySelector('.pin').click()
  pin();check(prefs.pins.includes('pack'));pin()
  id('rows').click();fit();id('squares').click()
- find('mp3');check(results.children.length===3&&id('tiles').children.length===15)
+ find('mp3');check(results.children.length===2&&id('tiles').children.length===catalog.length)
  keypress('ArrowDown');check(highlighted===1)
  keypress('ArrowUp');check(highlighted===0)
- keypress('Escape');check(browsing&&results.hidden&&id('tiles').children.length===15)
+ keypress('Escape');check(browsing&&results.hidden&&id('tiles').children.length===catalog.length)
  find('vírus');check(results.firstChild.dataset.tool==='scan');find('');check(results.hidden&&browsing)
  openSettings('general')
  for(const desired of [true,false]){
@@ -113,7 +113,7 @@
  tab('pack');receive({items:[{name:'A',path:'A',dir:true}],mode:'pack'})
  check(document.querySelector('.chosen'))
  id('findTool').value='mp3';id('findTool').oninput()
- check(!results.hidden&&results.children.length===3)
+ check(!results.hidden&&results.children.length===2)
  closeResults();check(items.length===1&&document.querySelector('.chosen'))
  find('compactar');keypress('Enter');check(mode==='pack'&&items.length===1&&results.hidden)
  find('pdf');document.querySelector('main').dispatchEvent(new Event('pointerdown',{bubbles:true}));check(results.hidden&&items.length===1)
@@ -159,34 +159,23 @@
  tab('home')
  installedArts.photocraft='1.0';registerEditors();library();check(!!id('tiles').querySelector('[data-tool=photocraft] .editorArt img'))
  openSettings('tools')
- for(const k of ['player','photocraft','password']){
+ for(const k of ['handbrake','photocraft','password']){
   const b=id('preferences').querySelector('[data-remove="'+k+'"]');check(!!b);b.click()
   const dlg=document.querySelector('.removeConfirm[open]');check(!!dlg);dlg.querySelector('button').click()
  }
  id('preferences').close()
- tab('player');fit();check(!!id('mediaVideo'))
- check(playerLink('https://youtu.be/abcdefghijk').key==='abcdefghijk')
- check(playerLink('https://open.spotify.com/track/0123456789012345678901').spotify.includes('/embed/track/'))
- check(playerLink('https://example.com/song.mp3').url.endsWith('.mp3'))
- check(id('playMode').options.length===4)
- id('playSpeed').value='1.5';id('playSpeed').onchange();check(id('mediaVideo').playbackRate===1.5)
- if(window.testClip){
-  const clip=id('mediaVideo')
-  clip.muted=true
-  receive({items:[{name:'Clip.mp4',path:'Clip.mp4',mediaId:window.testClip}],mode:'player'})
-  for(let n=0;n<100&&!clip.error&&clip.readyState<2;n++)await new Promise(r=>setTimeout(r,20))
-  if(clip.readyState<2)throw Error('Playback '+clip.error?.message)
- }
- if(window.testLink){
-  const v=id('mediaVideo');v.muted=true
-  id('playLink').firstChild.value='https://youtu.be/jNQXAC9IVRw'
-  id('playLink').requestSubmit()
-  for(let n=0;n<300&&v.currentTime<=0&&!v.error;n++)await new Promise(r=>setTimeout(r,100))
-  if(v.currentTime<=0||!v.src.includes('googlevideo.com'))throw Error('Online '+v.error?.message+' '+id('mediaStatus').textContent)
- }
+ tab('player');check(mode!=='player'&&!catalog.includes('player')&&!document.querySelector('[data-install="player"]'))
  tab('handbrake');fit();check(!id('hbInstall')&&!id('hbGUI')&&!!id('hbRun')&&id('hbPreset').options.length===24)
- id('hbModes').lastChild.click();check(!id('hbCustom').hidden)
+ id('hbModes').children[1].click();check(hbValues().simple&&hbValues().quality===22)
+ id('hbIntent').lastChild.click();id('hbStore').click();id('hbReset').click();check(hbValues().quality===22)
+ id('hbLoad').click();check(hbValues().quality===18)
+ id('hbModes').lastChild.click();check(!id('hbCustom').hidden&&!hbValues().simple)
  const hbPick=(key,v)=>{const el=document.querySelector('[data-hb="'+key+'"]');el.value=v;el.dispatchEvent(new Event('input',{bubbles:true}))}
+ hbPick('crop','custom');hbPick('top','4');check(hbValues().top===4)
+ document.querySelector('[data-hb=segment]').click();hbPick('duration','0');check(!id('hbSettings').validProfile())
+ hbPick('duration','10');check(id('hbSettings').validProfile())
+ id('hbModes').children[1].click();check(!hbValues().segment&&hbValues().quality===18)
+ id('hbModes').lastChild.click();check(hbValues().duration===10)
  hbPick('format','webm');check(hbValues().video==='VP9'&&hbValues().codec==='opus')
  hbPick('control','bitrate');hbPick('kbps','2500');check(hbValues().kbps===2500)
  for(const button of id('hbNav').children){button.click();fit();check(id('hbSettings').scrollWidth<=id('hbSettings').clientWidth+2)}
@@ -203,9 +192,19 @@
   if(id('labGo').disabled)throw Error('disabled '+JSON.stringify(lab)+' '+id('toolOptions').innerText)
   id('labGo').click()
   for(let n=0;lab.waiting&&n<100;n++)await new Promise(r=>setTimeout(r,40))
-  if(lab.waiting||!id('labResult').textContent.includes('mpeg4'))throw Error('FFprobe: '+id('labResult').textContent)
+  if(lab.waiting||!id('labResult').querySelector('.miTrack'))throw Error('FFprobe: '+id('labResult').textContent)
  }
- check(mode==='inspector'&&!document.querySelector('dialog[open]'));labReceive({result:[{path:'A.mp4',data:{format:{size:'2000'},streams:[{index:0,codec_type:'video',codec_name:'h264'}]}}]});check(id('labResult').textContent.includes('h264'));tab('home')
+ check(mode==='inspector'&&!document.querySelector('dialog[open]'))
+ if(id('miClear'))id('miClear').click()
+ const movie='á'.repeat(160)+'.mp4'
+ labReceive({picked:[movie,'Test.mp3','missing.mov']})
+ labReceive({result:[{path:movie,data:{format:{format_name:'mov,mp4,m4a,3gp,3g2,mj2',size:'2000',duration:'4'},streams:[{index:0,codec_type:'video',codec_name:'h264',width:1920,height:1080,avg_frame_rate:'30000/1001'},{index:1,codec_type:'subtitle',codec_name:'srt',tags:{title:'<b>abc</b>'}}]}},{path:'Test.mp3',data:{format:{size:'200'},streams:[{index:0,codec_type:'audio',codec_name:'mp3',sample_rate:48000}]}},{path:'missing.mov',error:'Arquivo inválido.'}]})
+ const mi=id('labResult')
+ check(mi.querySelectorAll('.miTrack').length===3&&mi.querySelectorAll('details[open]').length===1&&mi.textContent.includes('48 kHz')&&!mi.querySelector('dd b')&&mi.querySelector('.miError'))
+ id('miExpand').click();check(mi.querySelectorAll('details[open]').length===2)
+ for(const w of [300,600,900]){mi.style.width=w+'px';check(mi.scrollWidth<=mi.clientWidth+2)}
+ mi.querySelector('[data-remove-file="2"]').click();check(lab.files.length===2&&lab.reports.size===2)
+ id('miClear').click();check(!lab.files.length&&!lab.reports.size);tab('home')
  tab('password');fit();check(id('toolOptions').contains(id('passLength'))&&!document.querySelector('dialog[open]'));check(id('generated').value.length===24)
  id('levels').lastChild.click();check(id('generated').value.length===40)
  for(const b of id('classes').querySelectorAll('input:checked'))b.click()

@@ -11,7 +11,7 @@ use std::{
 
 #[allow(dead_code)]
 pub const CORE: u64 = 8388608;
-pub(crate) const TOOLS: [&str; 14] = [
+pub(crate) const TOOLS: [&str; 13] = [
     "pack",
     "extract",
     "crypto",
@@ -24,7 +24,6 @@ pub(crate) const TOOLS: [&str; 14] = [
     "password",
     "pdf",
     "inspector",
-    "player",
     "handbrake",
 ];
 pub const DEFAULTS: [&str; 4] = ["password", "scan", "upscale", "convert"];
@@ -47,7 +46,7 @@ pub(crate) fn needs(k: &str) -> &'static [&'static str] {
         "crypto" => &["crypto"],
         "drive" => &["drive"],
         "pdf" => &["pdf"],
-        "player" | "download" => &["media", "probe", "video"],
+        "download" => &["media", "probe", "video"],
         "upscale" => &["ai"],
         "scan" => &["av"],
         _ => &[],
@@ -352,6 +351,7 @@ mod tests {
     fn clean_selection() -> R<()> {
         let root = super::super::stage(&std::env::temp_dir())?;
         let data = state(&root.0);
+        assert!(activate(&root.0,&root.0,"player",|_,_|panic!()).is_err());
         for k in TOOLS {
             assert_eq!(
                 data["tools"][k]["selected"],

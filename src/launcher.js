@@ -12,7 +12,7 @@ Object.assign(paths,{
 })
 id('toTray').innerHTML=icon('tray')
 const mainTools=['pack','extract','convert','drive','download','upscale','scan','crypto','premiere']
-const catalog=[...mainTools,'password','pdf','inspector','player','handbrake','craft']
+const catalog=[...mainTools,'password','pdf','inspector','handbrake','craft']
 const defaultsHome=['convert','upscale','scan','password']
 const spotlight=[...new Set([...defaultsHome,...catalog])].filter(toolActive).slice(0,4)
 const highlights=()=>[...new Set(['password','scan','upscale','convert','craft','pdf','inspector',...catalog])].sort((a,b)=>Number(toolActive(b))-Number(toolActive(a)))

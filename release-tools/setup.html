@@ -158,7 +158,7 @@ const fmt=n=>n>0&&n<1e6?Math.ceil(n/1000)+' KB':n>=1e9?(n/1e9).toLocaleString('p
 const show=page=>{for(const section of document.querySelectorAll('section'))section.hidden=section.id!==page}
 let total=0,preview=false
 function meter(p){text('pct',p+'%');el('fill').style.width=p+'%';el('fill').parentNode.setAttribute('aria-valuenow',p)}
-const names={password:'Gerador de senhas',scan:'Verificar • ClamAV',upscale:'Upscayl',convert:'Converter',pack:'Compactar',extract:'Extrair',crypto:'Criptografia',drive:'Drive',premiere:'Premiere Downgrader',download:'Downloads',pdf:'PDF Tools',inspector:'Media Inspector',player:'Player',handbrake:'HandBrake'}
+const names={password:'Gerador de senhas',scan:'Verificar • ClamAV',upscale:'Upscayl',convert:'Converter',pack:'Compactar',extract:'Extrair',crypto:'Criptografia',drive:'Drive',premiere:'Premiere Downgrader',download:'Downloads',pdf:'PDF Tools',inspector:'Media Inspector',handbrake:'HandBrake'}
 const editors=['PhotoCraft','VectorCraft','FilmCraft','PDFCraft','EffectCraft','AniCraft','SoundCraft','WordCraft','DeckCraft','GridCraft']
 const chosenEditors=()=>[...el('editors').querySelectorAll('input:checked')].map(e=>e.value)
 const chosen=()=>[...el('modules').querySelectorAll('input:checked')].map(e=>e.value)

@@ -63,7 +63,7 @@ fn probe(path: &str) -> R<V> {
             "-format_whitelist",
             "mov,matroska,webm,avi,mp3,flac,wav,aac,ogg,mpegts,mpeg,asf,flv,ac3,aiff,opus,mov,mp4,m4a,3gp,3g2,mj2,matroska,webm",
             "-show_entries",
-            "format=format_name,duration,size,bit_rate:stream=index,codec_type,codec_name,profile,width,height,avg_frame_rate,pix_fmt,sample_rate,channels,channel_layout,bit_rate,color_space,color_transfer:stream_tags=language",
+            "format=format_name,duration,size,bit_rate:stream=index,codec_type,codec_name,profile,width,height,avg_frame_rate,pix_fmt,sample_rate,channels,channel_layout,bit_rate,color_space,color_transfer,color_primaries,color_range,display_aspect_ratio,bits_per_raw_sample,sample_fmt:stream_disposition=attached_pic,default,forced:stream_tags=language,title",
             "-of",
             "json",
             "-i",
@@ -166,7 +166,7 @@ fn run(v: &V) -> R<V> {
     for file in files {
         let f = file.as_str().ok_or("Arquivo")?;
         let path = Path::new(f);
-        if !path.is_absolute() || linked(path) || !path.is_file() {
+        if s(v,"tool") == "pdf" && (!path.is_absolute() || linked(path) || !path.is_file()) {
             return Err("Arquivo inválido.".into());
         }
         inputs.push(f);
@@ -176,6 +176,11 @@ fn run(v: &V) -> R<V> {
     } else {
         let mut rows = vec![];
         for f in inputs {
+            let path = Path::new(f);
+            if !path.is_absolute() || linked(path) || !path.is_file() {
+                rows.push(json!({"path":f,"error":"Arquivo inválido."}));
+                continue;
+            }
             rows.push(match probe(f) {
                 Ok(data) => json!({"path":f,"data":data}),
                 Err(e) => json!({"path":f,"error":e.to_string()}),

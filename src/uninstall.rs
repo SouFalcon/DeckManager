@@ -39,6 +39,7 @@ pub fn remove(root: &Path, stage: &Path, key: &str) -> R<()> {
         let tools = root.join("engines/tools.json");
         let record = root.join("engines/installed.json");
         let mut keys: Vec<String> = serde_json::from_slice(&fs::read(&tools)?)?;
+        keys.retain(|k| k != "player");
         if !modules::TOOLS.contains(&key)
             || !keys.iter().any(|k| k == key)
             || keys.iter().any(|k| !modules::TOOLS.contains(&k.as_str()))
@@ -132,7 +133,7 @@ mod tests {
         fs::write(e.join("tools.json"), "[]")?;
         let add = |k| modules::activate(root, &stage(root)?.0, k, |_, _| {});
         let delete = |k| remove(root, &stage(root)?.0, k);
-        add("player")?;
+        add("download")?;
         add("convert")?;
         add("handbrake")?;
         let cli = e.join("handbrake/1.11.2");
@@ -140,12 +141,12 @@ mod tests {
         assert_eq!(modules::state(root)["tools"]["handbrake"]["active"],true);
         delete("handbrake")?;
         assert!(!cli.join("HandBrakeCLI.exe").exists());
-        delete("player")?;
+        delete("download")?;
         assert!(e.join("runtime/ffmpeg.exe").is_file() && !e.join("yt-dlp.exe").exists());
         delete("convert")?;
         assert!(!e.join("runtime/ffmpeg.exe").exists());
-        add("player")?;
-        assert_eq!(modules::state(root)["tools"]["player"]["active"], true);
+        add("download")?;
+        assert_eq!(modules::state(root)["tools"]["download"]["active"], true);
         Ok(())
     }
     #[test]
@@ -169,7 +170,7 @@ mod tests {
         }
         let drop_tool = |k| remove(root, &stage(root)?.0, k);
         assert!(drop_tool("../runtime").is_err());
-        drop_tool("player")?;
+        assert!(drop_tool("player").is_err());
         assert!(e.join("yt-dlp.exe").exists());
         drop_tool("download")?;
         assert!(

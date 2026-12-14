@@ -103,6 +103,7 @@ function renderSettings(){
  }else if(selectedPage==='tools'){
  html+='<p>'+tr('Instale as ferramentas que faltam. Componentes compartilhados são baixados uma única vez.')+'</p><div class="box">'
  for(const k of [...mainTools,'pdf','inspector','player','handbrake']){
+ if(k==='player'){html+=setting('Player',ml('Temporariamente indisponível','Temporarily unavailable','Temporalmente no disponible'),icon('clock'));continue}
  const t=window.toolState?.tools[k]
  const bytes=(t?.groups||[]).reduce((n,g)=>{const a=window.toolState.groups[g];return n+(a.ready?0:a.length)},0)
  const desc=toolActive(k)?tr('Instalada'):bytes?(bytes<1e6?Math.ceil(bytes/1000)+' KB':Math.ceil(bytes/1e6)+' MB')+' · '+tr('Download'):tr('Disponível no computador')

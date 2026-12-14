@@ -156,6 +156,7 @@ function openLab(k){
  drawLab()
 }
 function drawLab(){
+ if(lab.tool==='inspector')return drawInspector()
  const pdf=lab.tool==='pdf',ops={merge:'Juntar PDFs',extract:'Extrair páginas',rotate:'Girar páginas',optimize:'Otimizar PDF'}
  const help=pdf?{merge:'Adicione dois ou mais PDFs e ajuste a ordem pelas setas.',extract:'Escolha um PDF e informe as páginas desejadas.',rotate:'Gire todas as páginas de um PDF no sentido horário.',optimize:'Reorganiza os dados sem reduzir a resolução. O tamanho pode aumentar.'}[lab.op]:'Consulte formato, duração, resolução e codecs de cada faixa. Os arquivos ficam no seu computador.'
  const d=id('toolWork'),options=id('toolOptions')
@@ -207,6 +208,7 @@ function labSend(folder){
 function labReceive(v){
  if(!lab)return
  lab.waiting=false
+ if(lab.tool==="inspector")return inspectorReceive(v)
  if(v.picked?.length){
  if(v.folder)lab.dest=v.picked[0]
  else{
@@ -223,17 +225,4 @@ function labReceive(v){
  const r=v.result
  if(!r)return
  if(lab.tool==='pdf'){box.innerHTML='<strong>'+tr('PDF criado')+' · '+r.pages+' '+tr('páginas')+' · '+bytes(r.size)+'</strong><p>'+labSafe(r.path)+'</p>';return}
- const rate=n=>+n?Math.round(n/1000)+' kb/s':'—'
- box.innerHTML=r.map(({path,data,error})=>{
- if(error)return '<p>'+labFile(path)+' · '+labSafe(error)+'</p>'
- const f=data.format||{},time=Math.round(+f.duration)
- const duration=Number.isFinite(time)?[Math.floor(time/3600),Math.floor(time%3600/60),time%60].map(n=>String(n).padStart(2,'0')).join(':'):'—'
- return '<article><strong>'+labFile(path)+'</strong><p>'+labSafe(f.format_name)+' · '+bytes(+f.size||0)+' · '+duration+' · '+rate(f.bit_rate)+'</p>'+
- (data.streams||[]).map(a=>{
- const [n,d]=String(a.avg_frame_rate).split('/')
- const info=[a.codec_name,a.profile,a.width&&a.height?a.width+' × '+a.height:null,+d&&+n?+(n/d).toFixed(3)+' fps':null,a.pix_fmt,a.color_space,a.color_transfer,a.sample_rate?a.sample_rate+' Hz':null,a.channel_layout||a.channels,a.bit_rate?rate(a.bit_rate):null,a.tags?.language]
- return '<div><b>#'+labSafe(a.index)+' '+labSafe(a.codec_type)+'</b><span>'+info.filter(Boolean).map(labSafe).join(' · ')+'</span></div>'
- }).join('')+'</article>'
- }).join('')
 }
-
