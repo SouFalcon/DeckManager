@@ -129,8 +129,14 @@ function library(){
  document.querySelector('main').scrollTop=0
  gallery()
 }
-id('featured').innerHTML=spotlight.map(k=>'<button data-tool="'+k+'"><span class="scene">'+thumb(k)+'</span>'+toolInfo[k][0]+'</button>').join('')
+function refreshFeatured(){
+ const picks=[...new Set([...defaultsHome,...catalog])].filter(k=>toolActive(k)&&!editorsById[k]).slice(0,4)
+ if(!picks.includes(featuredTool))featuredTool=picks[0]||'craft'
+ if(mode==='home')banner(featuredTool)
+ id('featured').innerHTML=picks.map(k=>'<button data-tool="'+k+'"><span class="scene">'+thumb(k)+'</span>'+toolInfo[k][0]+'</button>').join('')
 for(const b of id('featured').children)b.onclick=()=>banner(b.dataset.tool)
+}
+refreshFeatured()
 for(const k of ['rows','squares']){
  id(k).innerHTML=icon(k)
  id(k).onclick=()=>{prefs.listTools=k==='rows';save();gallery();enter(id('tiles'))}

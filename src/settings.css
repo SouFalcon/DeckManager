@@ -18,3 +18,12 @@ dialog.panel{color:var(--ink);background:var(--canvas);border:1px solid var(--li
 @media(max-height:760px){header{gap:13px;padding-top:12px}nav button,header>.ghost{min-height:36px;height:36px}.group{margin:8px 0 3px 16px}}
 @media(max-width:1030px){header>.ghost{font-size:0;gap:0;justify-content:center}.group{margin:8px 0}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+.setting:has(.removeTool){flex-wrap:wrap;gap:12px}
+.setting .removeTool{min-width:0;padding:10px 14px;min-height:40px;height:auto;white-space:normal;overflow-wrap:anywhere;gap:8px}
+.setting .removeTool:hover:not(:disabled){background:#e82c4520;color:#ff5269}
+dialog.panel.removeConfirm{width:min(440px,92vw);padding:26px;border-radius:20px}
+.removeConfirm h2{margin:0 0 16px;overflow-wrap:anywhere}
+.removeConfirm p{line-height:1.55;margin-bottom:24px}
+.removeConfirm>div{display:flex;justify-content:flex-end;flex-wrap:wrap;gap:10px}
+

@@ -158,6 +158,12 @@
  tab('pdf');receive({mode:'drop',items:[{path:'teste.pdf'}]});check(lab.files.length===1);lab.files=[];drawLab();check(!document.querySelector('dialog[open]')&&id('toolOptions').contains(id('labGo')));fit();labReceive({picked:['A.pdf','B.pdf']});check(!id('labGo').disabled)
  tab('home')
  installedArts.photocraft='1.0';registerEditors();library();check(!!id('tiles').querySelector('[data-tool=photocraft] .editorArt img'))
+ openSettings('tools')
+ for(const k of ['player','photocraft','password']){
+  const b=id('preferences').querySelector('[data-remove="'+k+'"]');check(!!b);b.click()
+  const dlg=document.querySelector('.removeConfirm[open]');check(!!dlg);dlg.querySelector('button').click()
+ }
+ id('preferences').close()
  tab('player');fit();check(!!id('mediaVideo'))
  check(playerLink('https://youtu.be/abcdefghijk').key==='abcdefghijk')
  check(playerLink('https://open.spotify.com/track/0123456789012345678901').spotify.includes('/embed/track/'))

@@ -19,6 +19,7 @@ def files():
             yield p
 def prepare():
     index={}
+    component_files={}
     offset=8*1024*1024
     for name in ['media','video','ai','av','pdf','probe','premiere','pack','extract','crypto','drive']:
         path=Path(f'target/{name}.dmzip')
@@ -41,9 +42,11 @@ def prepare():
                         digest.update(chunk)
                 if not arc.startswith('engines/clamav/database/'):
                     content.update(arc.encode()+b'\0'+digest.digest())
+        component_files[name]=z.namelist()
         length=path.stat().st_size
         with path.open('rb') as f: digest=hashlib.file_digest(f,'sha256').hexdigest()
         index[name]=dict(content=content.hexdigest(),offset=offset,length=length,sha=digest,size=sum(p.stat().st_size for p in sources))
         offset+=length
+    Path('src/component-files.json').write_text(json.dumps(component_files,indent=2))
     Path('src/modules.json').write_text(json.dumps(index,indent=2))
 if __name__=='__main__':prepare()

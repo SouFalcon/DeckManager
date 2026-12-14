@@ -8,6 +8,7 @@ mod artcraft;
 mod studio;
 mod lab;
 mod modules;
+mod uninstall;
 #[cfg(test)]
 mod premiere;
 mod vault;
@@ -584,17 +585,21 @@ fn handle(v: V, p: Proxy) -> R<()> {
                 cmd(r"C:\Windows\explorer.exe").arg(path).spawn()?;
             }
         }
-        "addTool" => {
+        "addTool" | "removeTool" => {
             if BUSY.swap(true,SeqCst){send(&p,json!({"toolError":"Aguarde a tarefa atual."}));return Ok(())}
             let res=(||->R<V>{
                 let exe=std::env::current_exe()?;
                 let root=exe.parent().ok_or("Pasta inválida")?;
                 let tmp=stage(root)?;
+                if s(&v,"action")=="removeTool" {
+                    uninstall::remove(root,&tmp.0,s(&v,"tool"))?;
+                } else {
                 modules::activate(root,&tmp.0,s(&v,"tool"),|g,n|if n==0{send(&p,json!({"toolGroup":g}))})?;
+                }
                 Ok(modules::state(root))
             })();
             BUSY.store(false,SeqCst);
-            match res{Ok(data)=>send(&p,json!({"toolState":data})),Err(e)=>send(&p,json!({"toolError":e.to_string()}))}
+            match res{Ok(data)=>send(&p,json!({"toolState":data,"removed":if s(&v,"action")=="removeTool"{s(&v,"tool")}else{""}})),Err(e)=>send(&p,json!({"toolError":e.to_string()}))}
         }
         "run" => {
             if BUSY.swap(true, SeqCst) {

@@ -31,7 +31,45 @@ function picker(key,title,desc,opts){
 function topPanel(name,k){
  return '<div class="top row"><h2 class="row">'+icon(k)+tr(name)+'</h2><button class="compact closePanel" title="'+tr('Fechar')+'" aria-label="'+tr('Fechar')+'" onclick="this.closest(&quot;dialog&quot;).close()">'+icon('close')+'</button></div>'
 }
-let addingTool=''
+let addingTool='',removingTool=''
+function removeLabel(k){
+ return k==='password'?ml('Desativar','Disable','Desactivar'):ml('Desinstalar','Uninstall','Desinstalar')
+}
+function removeButton(k){
+ const lock=busy||addingTool||craftWork||openingEditor||lab?.waiting||checking||restartSet.has(k)
+ return '<button class="removeTool" data-remove="'+k+'" '+(lock?'disabled':'')+'>'+icon('trash')+(removingTool===k?'…':removeLabel(k))+'</button>'
+}
+function requestRemoval(k){
+ if(busy||addingTool||craftWork||openingEditor||lab?.waiting||checking||restartSet.has(k))return
+ const dlg=document.createElement('dialog')
+ dlg.className='panel removeConfirm'
+ dlg.innerHTML='<h2></h2><p></p><div><button>'+tr('Cancelar')+'</button><button class="primary">'+removeLabel(k)+'</button></div>'
+ dlg.querySelector('h2').textContent=removeLabel(k)+' '+tr(toolInfo[k][0])+'?'
+ const msg=editorsById[k]?ml('Feche os editores e salve os projetos fora da pasta de instalação. Todas as versões locais deste editor serão removidas.','Close editors and save projects outside the install folder. All local versions of this editor will be removed.','Cierra los editores y guarda los proyectos fuera de la carpeta de instalación. Se eliminarán todas las versiones locales de este editor.'):
+ k==='password'?ml('O cofre e as senhas serão preservados. Você pode reativar esta ferramenta quando quiser.','Your vault and passwords will be kept. You can enable this tool again at any time.','Se conservarán la bóveda y las contraseñas. Puedes reactivar esta herramienta cuando quieras.'):
+ ml('Os componentes compartilhados ainda em uso serão mantidos. Você pode reinstalar a ferramenta nesta tela.','Shared components still in use will be kept. You can reinstall this tool here.','Los componentes compartidos en uso se conservarán. Puedes reinstalar la herramienta aquí.')
+ dlg.querySelector('p').textContent=msg
+ dlg.querySelector('button').onclick=()=>dlg.close()
+ dlg.querySelector('.primary').onclick=()=>{
+  dlg.close()
+  if(busy||addingTool||craftWork||checking||window.smoke)return
+  removingTool=addingTool=k
+  renderSettings()
+  send({action:'removeTool',tool:k})
+ }
+ dlg.onclose=()=>dlg.remove()
+ document.body.append(dlg);dlg.showModal()
+}
+function finishRemoval(k){
+ if(mode===k)tab('home')
+ if(editorsById[k]){
+  delete installedArts[k];delete releases[k];restartSet.delete(k)
+  const i=catalog.indexOf(k);if(i>=0)catalog.splice(i,1)
+  notes=notes.filter(n=>n.art!==k)
+ }
+ prefs.pins=prefs.pins.filter(x=>x!==k);save()
+ closeResults();refreshFeatured();renderFeed()
+}
 function toolActive(k){return k==='craft'||!!window.craftInstalled?.[k]||window.smoke||!window.toolState||window.toolState.tools[k]?.active===true}
 function addTool(k){
  if(busy||addingTool||craftWork)return
@@ -68,9 +106,10 @@ function renderSettings(){
  const t=window.toolState?.tools[k]
  const bytes=(t?.groups||[]).reduce((n,g)=>{const a=window.toolState.groups[g];return n+(a.ready?0:a.length)},0)
  const desc=toolActive(k)?tr('Instalada'):bytes?(bytes<1e6?Math.ceil(bytes/1000)+' KB':Math.ceil(bytes/1e6)+' MB')+' · '+tr('Download'):tr('Disponível no computador')
- html+=setting(modes[k]?.[0]||labNames[k],desc,toolActive(k)?icon('check'):'<button data-install="'+k+'" class="primary" '+(busy||addingTool?'disabled':'')+' onclick="addTool(\''+k+'\')">'+tr(addingTool===k?'Instalando…':bytes?'Baixar':'Ativar')+'</button>')
+ html+=setting(modes[k]?.[0]||labNames[k],desc,toolActive(k)?removeButton(k):'<button data-install="'+k+'" class="primary" '+(busy||addingTool?'disabled':'')+' onclick="addTool(\''+k+'\')">'+tr(addingTool===k?'Instalando…':bytes?'Baixar':'Ativar')+'</button>')
  }
- html+=setting('Gerador de senhas','',toolActive('password')?icon('check'):'<button class="primary" data-install="password" onclick="addTool(\'password\')">'+tr('Ativar')+'</button>')+
+ html+=setting('Gerador de senhas','',toolActive('password')?removeButton('password'):'<button class="primary" data-install="password" onclick="addTool(\'password\')">'+tr('Ativar')+'</button>')+
+ Object.keys(editorsById).filter(k=>installedArts[k]).map(k=>setting(editorsById[k][0],'Powered by ArtCraft',removeButton(k))).join('')+
  setting('Estúdio criativo','Powered by ArtCraft','<button onclick="openStudio()">'+tr('Gerenciar editores')+'</button>')+'</div><p role="status" id="toolMessage"></p>'
  }else if(selectedPage==='notifications'){
  html+='<div class="box">'+toggle('enabled','Receber notificações','Registre novos avisos na central do DeckManager.')+toggle('nativeAlerts','Avisos na bandeja','Mostre notificações do Windows quando o aplicativo estiver na bandeja.',!prefs.enabled)+toggle('banners','Mostrar banners','Exiba um aviso temporário dentro do app.',!prefs.enabled)+'</div><h3>'+tr('Tipos de aviso')+'</h3><div class="box">'
@@ -86,6 +125,7 @@ function renderSettings(){
  if(selectedPage==='versions')html+='<button onclick="openService(\'github\')">Open Source · GPL-3.0-or-later · GitHub ↗</button>'+
  '<h3 style="margin-top:22px">'+tr('Hospedagem do DeckManager')+'</h3><div class="row"><input id="feedUrl" type="url" autocomplete="off" placeholder="https://example.com/deckmanager/"><button onclick="setFeed()">'+tr('Salvar endereço')+'</button></div><p>'+tr('Use a pasta HTTPS que contém latest.json. Deixe em branco para desativar.')+'</p>'
  id('preferences').innerHTML=html+'</div><footer><small>'+icon('check')+tr('Preferências salvas automaticamente')+'</small><button class="quiet" onclick="restoreDefaults()">'+tr('Restaurar padrões')+'</button></footer>'
+ for(const b of id('preferences').querySelectorAll('[data-remove]'))b.onclick=()=>requestRemoval(b.dataset.remove)
  if(id('feedUrl')){id('feedUrl').value=prev??prefs.feed;id('feedUrl').nextElementSibling.disabled=checking||busy}
 }
 function setFeed(){

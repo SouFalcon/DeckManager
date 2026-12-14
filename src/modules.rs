@@ -36,7 +36,7 @@ pub fn premiere_binary(root: &Path) -> PathBuf {
 const GROUPS: [&str; 11] = [
     "media", "video", "ai", "av", "pdf", "probe", "premiere", "pack", "extract", "crypto", "drive",
 ];
-fn needs(k: &str) -> &'static [&'static str] {
+pub(crate) fn needs(k: &str) -> &'static [&'static str] {
     match k {
         "convert" => &["media"],
         "inspector" => &["probe"],
@@ -92,7 +92,7 @@ fn profile(path: &Path, k: &str) -> Option<Value> {
             .ok()?;
     (data["tool"] == k && data["controls"].is_array()).then(|| data["controls"].clone())
 }
-fn installed(path: &Path) -> Value {
+pub(crate) fn installed(path: &Path) -> Value {
     fs::read(path.join("engines/installed.json")).ok()
         .and_then(|b| serde_json::from_slice::<Value>(&b).ok())
         .filter(Value::is_object).unwrap_or_else(||json!({}))
@@ -131,7 +131,7 @@ pub fn selected(path: &Path) -> Vec<String> {
     let data = state(path);
     TOOLS
         .iter()
-        .filter(|k| data["tools"][**k]["active"] == true)
+        .filter(|k| data["tools"][**k]["selected"] == true)
         .map(|k| k.to_string())
         .collect()
 }

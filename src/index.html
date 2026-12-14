@@ -295,11 +295,11 @@ function receive(v){
  artMessage(v)
  if(v.toolGroup){if(id('toolMessage'))id('toolMessage').textContent=tr('Instalando…')+' '+({pack:'Compactar',extract:'Extrair',crypto:'Criptografia',drive:'Drive',premiere:'Premiere Downgrader',probe:'Media Inspector',pdf:'PDF Tools',media:'FFmpeg',video:'Downloads',ai:'Upscayl',av:'ClamAV'})[v.toolGroup];return}
  if(v.toolState||v.toolError){
- addingTool=''
- if(v.toolState){window.toolState=v.toolState;refreshLauncher()}
+ addingTool=removingTool=''
+ if(v.toolState){window.toolState=v.toolState;if(v.removed)finishRemoval(v.removed);else refreshFeatured();refreshLauncher()}
  renderSettings()
  if(v.toolError)alert(v.toolError)
- else if(id('toolMessage'))id('toolMessage').textContent=tr('Ferramenta instalada.')
+ else if(id('toolMessage'))id('toolMessage').textContent=v.removed?ml('Seleção atualizada.','Selection updated.','Selección actualizada.'):tr('Ferramenta instalada.')
  return
  }
  if(v.comparison){photoResult(v.comparison);return}
