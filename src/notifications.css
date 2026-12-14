@@ -1,0 +1,45 @@
+#bell #badge{position:absolute;top:7px;right:7px;width:7px;height:7px;border-radius:50%;background:#ff304c;box-shadow:0 0 0 2px var(--paper);padding:0;pointer-events:none}
+#inbox.panel{position:fixed;inset:auto;margin:0;padding:0;width:min(396px,92vw);height:auto;max-height:min(540px,85vh);overflow:hidden;background:var(--paper);border:1px solid var(--line);border-radius:15px;box-shadow:0 14px 52px #0005}
+#inbox[open]{display:flex;flex-direction:column}
+#inbox::backdrop{background:#07070a30;backdrop-filter:none}
+#inbox .feedTitle,#inbox .feedFilters,#inbox footer{display:flex;align-items:center;flex:none}
+#inbox .feedTitle{gap:4px;padding:15px 14px 12px 20px}
+#inbox .feedTitle h2{flex:1;font-size:19px;font-weight:650;letter-spacing:-.45px}
+#inbox button.feedTool,.panel .top button.closePanel{display:grid;place-items:center;flex:none;padding:0;width:32px;height:32px;border-radius:7px;background:transparent;color:var(--sub);border:0}
+#inbox button.feedTool:hover,.panel .top button.closePanel:hover{color:var(--ink);background:var(--soft)}
+#inbox .feedTool svg,.panel .top .closePanel svg{width:17px;height:17px;pointer-events:none;color:inherit}
+#inbox .closePanel svg{width:19px;height:19px}
+#inbox .feedFilters{padding:0 14px 0 20px;gap:20px;border-bottom:1px solid var(--line)}
+#inbox .feedFilters button[aria-pressed]{height:38px;background:none;border:0;border-bottom:2px solid transparent;border-radius:0;color:var(--sub);font-size:13px;font-weight:600;gap:7px;padding:0 1px}
+#inbox .feedFilters button[aria-pressed=true]{color:var(--ink);border-color:var(--red)}
+#inbox .feedFilters b{font-size:12px;color:var(--accent)}
+#inbox .markAll{margin-left:auto}
+#feed{overflow-y:auto;min-height:0;overscroll-behavior:contain;scrollbar-width:thin}
+#feed .feedDay{color:var(--sub);font-size:12px;font-weight:600;margin:15px 20px 4px}
+#feed .note{display:flex;align-items:flex-start;position:relative;border:0;border-radius:0;margin:0;padding:13px 15px 13px 19px;gap:12px;background:none;overflow-wrap:anywhere}
+#feed .note:hover,#feed .note:focus-within{background:var(--soft)}
+#feed .note>span{min-width:34px;height:34px;border-radius:9px}
+#feed .note>div:nth-child(2){flex:1;min-width:0}
+#feed .note strong{padding-right:0;font-size:14px}
+#feed .note small{font-size:11.5px;color:var(--sub);margin-top:5px}
+#feed .note p{line-height:1.45}
+#inbox .noteTools{display:flex;gap:1px;flex:none}
+#inbox .noteTools button{margin:0;width:25px;height:25px}
+#inbox .noteTools .readToggle svg{width:14px;height:14px;fill:transparent}
+#inbox .unread .readToggle svg{fill:var(--red);color:var(--red)}
+#feed .note.unread:after{display:none}
+#inbox .noteTools .feedTool:hover{background:var(--line)}
+#inbox footer{justify-content:flex-end;border-top:1px solid var(--line);padding:4px 15px}
+#inbox footer svg{width:15px;height:15px}
+#inbox .noNotes{display:grid;justify-items:center;text-align:center;padding:30px 34px 42px;border-top:1px solid var(--line)}
+#inbox .noNotes svg{color:var(--sub);width:29px;height:29px;margin:0 0 15px;stroke-width:1.5}
+#inbox .noNotes h3{margin:0;font-size:15px;font-weight:600}
+#inbox .noNotes p{max-width:245px;margin:6px 0 0;line-height:1.5}
+#toast{display:flex;align-items:flex-start;gap:12px;border:1px solid var(--line);border-radius:11px;padding:14px 17px;background:var(--paper);overflow-wrap:anywhere}
+.note>span{display:grid;place-items:center;height:36px;min-width:36px;border-radius:10px;background:#ff3b511c;color:var(--accent)}
+.note.ok>span{color:#29aa82;background:#21b18426}
+.note strong{display:block;font-weight:600}
+.note small{display:block}
+.note button{font-size:13px;margin-top:10px;height:34px}
+#toast p{margin:3px 0 0;font-size:13px;color:var(--sub)}
+

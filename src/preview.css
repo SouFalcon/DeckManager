@@ -1,0 +1,36 @@
+#sourceReset{font-size:12px;color:var(--accent);height:26px;margin-top:5px;padding:0 3px}
+#viewer{background:var(--paper);border:1px solid var(--line);border-radius:16px;flex:none;overflow:hidden;display:flex;flex-direction:column;height:clamp(245px,calc(100vh - 415px),64vh)}
+#viewer.wide{position:fixed;inset:0;z-index:90;height:100vh;border-radius:0}
+#photoStage{position:relative;isolation:isolate;overflow:hidden;flex:1;touch-action:none;background:repeating-conic-gradient(#19191e 0 25%,#202027 0 50%) 0 0/24px 24px}
+.light #photoStage{background:repeating-conic-gradient(#eee 0 25%,#ddd 0 50%) 0 0/24px 24px}
+#photoStage.paired{cursor:ew-resize}
+#photoStage.magnified{cursor:grab}
+#photoStage.magnified:active{cursor:grabbing}
+#photoPlane,#photoPlane img,#photoClip{position:absolute;pointer-events:none}
+#photoPlane img,#photoClip{inset:0;width:100%;height:100%;max-width:none;max-height:none}
+#photoStage.paired #photoBefore{clip-path:inset(0 var(--crop,50%) 0 0)}
+#divider{position:absolute;top:0;height:100%;width:32px;transform:translateX(-50%);display:grid;place-items:center;cursor:ew-resize}
+#divider:before{content:"";position:absolute;background:white;width:2px;height:100%;box-shadow:0 0 6px #000a}
+#divider span{display:grid;place-content:center;background:var(--red);color:white;position:relative;font-size:21px;font-weight:700;line-height:1;width:36px;height:36px;border-radius:50%;box-shadow:0 2px 12px #0005;border:2px solid white;white-space:pre}
+#divider:focus-visible span{outline:2px solid #ff3853;outline-offset:3px}
+#beforeTag,#afterTag,#photoMessage,.compared{position:absolute;top:14px;left:14px;padding:6px 10px;background:#0d0e13d9;border:1px solid #ffffff24;color:white;pointer-events:none;border-radius:7px;font-size:12px;font-weight:600;backdrop-filter:blur(8px)}
+#afterTag{left:auto;right:14px;background:#ad1230e8}
+#photoMessage{top:50%;left:50%;transform:translate(-50%,-50%);text-align:center}
+#photoBar{display:flex;align-items:center;gap:4px;padding:8px 11px 8px 16px}
+#photoName{min-width:0;flex:1;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-size:13px;font-weight:600}
+#photoBar button{padding:0 8px;height:30px;font-size:16px;min-width:31px}
+#photoBar #zoomValue{font-size:12px;width:62px;font-variant-numeric:tabular-nums}
+#photoBar svg{width:16px;height:16px}
+#expandPhoto{margin-left:7px}
+#grid .photoCard{position:relative;min-width:0;overflow:hidden}
+#grid .photoCard.viewing{box-shadow:inset 0 -3px var(--red)}
+#grid .photoView{width:100%;display:block;height:auto;background:none;padding:0;text-align:left;border-radius:0;color:var(--ink)}
+#grid .photoView .cover{background:var(--canvas);height:89px}
+#grid .photoView img{width:100%;height:89px;object-fit:contain}
+#grid .photoCard .tick{padding:0;z-index:1;color:white}
+#grid .photoCard .tick svg{width:16px}
+#grid .compared{top:auto;bottom:6px;left:auto;right:6px;font-size:11px;padding:3px 7px}
+#grid .photoView .meta{padding:10px 12px 12px}
+#grid .photoView small{color:var(--sub)}
+@media(max-height:700px){#viewer:not(.wide){height:215px}section:has(#viewer:not([hidden])){gap:10px}}
+

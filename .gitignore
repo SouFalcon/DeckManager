@@ -1,0 +1,12 @@
+/target/
+/engines/
+/public/
+*.exe
+*.exe.WebView2/
+*.log
+*.key
+*.dpapi
+.env*
+.publisher/
+*.pem
+__pycache__/

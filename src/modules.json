@@ -1,0 +1,79 @@
+{
+  "media": {
+    "content": "a9f84442ad824c6ed7be97d2ec469f0e57e1be977f78399687e1309220072bb7",
+    "offset": 8388608,
+    "length": 90232426,
+    "sha": "59c3a50c9ed1fe0b97063fa1d639750ad638ae1d467be1f2ebba944d4b7d58b1",
+    "size": 227858251
+  },
+  "video": {
+    "content": "c941e4e36660114dc74c87af727868c39132bdaa1c0414cf63dd0464a1c8e03c",
+    "offset": 98621034,
+    "length": 58640087,
+    "sha": "9eebf88ff24de238690acd1cd94d2dfa7d5d3b7b04d58f76460213bb8ef2dc12",
+    "size": 115215164
+  },
+  "ai": {
+    "content": "af40162bf2a36dd701b6f5de7cb4723e8c2b6bd642e5b642ae483fe7b1e112f9",
+    "offset": 157261121,
+    "length": 167631868,
+    "sha": "3303ec45719e8519f659d17c34edb665663c9b34d8b1b5e961a1c5cefb5478dc",
+    "size": 186078995
+  },
+  "av": {
+    "content": "d8392ed4ced494ad541fbc485e48145e6b0afd0219e7ba719b4db815087513dd",
+    "offset": 324892989,
+    "length": 156417358,
+    "sha": "10de03c34ba1f4ffd834748c9f365eb28a7e5672c1ebc111858f02d57968f823",
+    "size": 256767595
+  },
+  "pdf": {
+    "content": "4f1840b068eace5f39e2af01bb152561f0ecabbe227b9deacbf2f03fe3699758",
+    "offset": 481310347,
+    "length": 4840516,
+    "sha": "3a85319a6ff6f86b77f309cd9d7f381e2ed81a1bb20ca4b4066caca29fe45ec6",
+    "size": 12522095
+  },
+  "probe": {
+    "content": "abac9a7d8b3339711d52b63a7e35e211aabe84ed3befa4d57debf29d4c6c7343",
+    "offset": 486150863,
+    "length": 90113871,
+    "sha": "798abbb66e89590861466e3bdb698f31d672a71c0286c30a1b1e2a60094d8789",
+    "size": 227621376
+  },
+  "premiere": {
+    "content": "7e1063967d3dc63f956e295342788f6b8172e466f730a845cb959c234cca8b0e",
+    "offset": 576264734,
+    "length": 210101,
+    "sha": "f133b14ebd7c587cf5a5b84cea9afa0aad0332263030f5c86f5da68b39f4805f",
+    "size": 357888
+  },
+  "pack": {
+    "content": "388b6e3a242a0e40295312056c66bf67600711225440778e238add46a7ecd58d",
+    "offset": 576474835,
+    "length": 74197,
+    "sha": "fe92e5fe7efdee7e4f813b9716e6c1740c02c0723d7c934591d7b6baf50c7926",
+    "size": 74436
+  },
+  "extract": {
+    "content": "c91103dedcbac274ecf0a868a77613040c7e5224111997b5894fd35cf5d7a66a",
+    "offset": 576549032,
+    "length": 30654,
+    "sha": "bf30ed97c232827f5fe3a72b2d984da7d35bbb369143ac85dda98a349b4d53b6",
+    "size": 30782
+  },
+  "crypto": {
+    "content": "80c81bc05c30894bb576017701c1a5387e80a7bb59313a318f377075701cfa75",
+    "offset": 576579686,
+    "length": 33851,
+    "sha": "c745189a6224c7ea007a213e4c15ab1c06b1e09596f326916af00e8056a0306a",
+    "size": 33990
+  },
+  "drive": {
+    "content": "ce146e61783bc41c9d0250e5086ca2be63033c3d686ba9c98ad6a336ba05006a",
+    "offset": 576613537,
+    "length": 48416,
+    "sha": "a7cb90ff941b59071b0787e36c97a544733f8a479b072e47bbcc04ff40edc122",
+    "size": 48529
+  }
+}

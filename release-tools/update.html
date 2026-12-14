@@ -1,0 +1,20 @@
+<!doctype html><html lang="@LANG@"><meta charset="utf-8"><style>
+body{margin:0;display:grid;min-height:100vh;background:#17171d}
+body #dmUpdate{width:100%;max-height:100vh;min-height:100vh;border:0;border-radius:0;box-shadow:none}
+</style><body><main id="dmUpdate"></main>
+<script>
+/*UPDATE_VIEW*/
+const send=cmd=>window.ipc.postMessage(JSON.stringify({cmd}))
+const paint=updateView(document.getElementById('dmUpdate'),'@LANG@','@VERSION@',send,true)
+let size=0
+function receive(v){
+ if(v.updateTotal)size=v.updateTotal
+ if(v.done)paint({phase:'install',done:v.done,total:size})
+ if(v.commit)paint({phase:'commit'})
+ if(v.error)paint({phase:'error',error:v.error})
+ if(v.finished)paint({phase:'restart'})
+ if(v.launchError)paint({phase:'launchFailed'})
+}
+paint({phase:'prepare'})
+send('ready')
+</script></body></html>

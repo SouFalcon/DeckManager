@@ -1,0 +1,252 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Instalação do DeckManager</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--red:#ed233b;--muted:#acacb4;--line:#343437}
+[hidden]{display:none!important}
+body{margin:0;height:100vh;overflow:hidden;background:#1a1a1d;color:#fafafa;font:14px/1.45 "Segoe UI Variable Text","Segoe UI",sans-serif;user-select:none;display:flex;flex-direction:column}
+button,input{font:inherit;cursor:pointer;margin:0}
+button{color:#f5f5f6;height:37px;padding:0 20px;font-size:13px;font-weight:600;background:#2c2c30;border:1px solid #404044;border-radius:5px}
+button:hover{background:#39393e}
+button:active{background:#242427}
+button:focus-visible,input:focus-visible{outline:2px solid white;outline-offset:3px}
+button:disabled{opacity:.5;pointer-events:none}
+.primary{min-width:132px;color:white;background:#dd1730;border-color:#ee2a42}
+.primary:hover{background:#f01b35}
+.primary:active{background:#b61327}
+header{height:142px;position:relative;overflow:hidden;flex:none;background:#101012;border-bottom:1px solid #2e2e31}
+.brand{position:absolute;left:34px;bottom:29px;pointer-events:none}
+.brand strong{display:block;font:700 33px/1.15 "Segoe UI Variable Display","Segoe UI",sans-serif;letter-spacing:-1.45px}
+.brand small{display:flex;align-items:center;gap:12px;color:#b1b1b8;font-size:12px;line-height:16px;margin-top:8px}
+.brand i{width:1px;height:11px;background:#515157}
+#print{position:absolute;right:96px;bottom:0;height:100%;width:min(39%,252px);pointer-events:none}
+nav{display:flex;position:absolute;right:0;top:0;background:#101012}
+nav button{display:grid;place-items:center;width:44px;height:31px;background:none;border:0;border-radius:0;padding:0;color:#ddd}
+nav button:last-child:hover{background:#c6192f}
+section{min-height:0;flex:1;display:flex;flex-direction:column}
+.content{padding:24px 35px 20px;overflow:auto;scrollbar-width:thin;flex:1}
+h1,p{margin:0}
+h1{font-size:15px;font-weight:600;line-height:1.35}
+#folder{display:flex;align-items:center;gap:9px;margin:10px 0 7px}
+.location{height:38px;display:flex;align-items:center;gap:11px;min-width:0;flex:1;padding:0 12px;border:1px solid #38383c;background:#121214;border-radius:5px}
+.location svg{flex:none;color:#bdbdc4;width:17px}
+#path{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;direction:rtl;text-align:left;unicode-bidi:isolate;font-size:13px;user-select:text;cursor:text;color:#ededf0}
+#browse{height:38px}
+#space,#stats{color:var(--muted);font-size:12px;font-variant-numeric:tabular-nums}
+#space{display:flex;gap:8px}
+#space i{font-style:normal;color:#787880}
+.choices{margin-top:22px;display:grid;gap:11px}
+label{display:flex;gap:10px;width:fit-content;align-items:center;color:#e5e5e9;font-size:13.5px;cursor:pointer}
+input{appearance:none;display:grid;place-items:center;border:1px solid #8a8a91;border-radius:3px;width:16px;height:16px}
+input:checked{background:var(--red);border-color:var(--red)}
+input:checked:after{content:"";width:8px;height:4px;transform:translateY(-1px) rotate(-45deg);border:solid white;border-width:0 0 2px 2px}
+footer{display:flex;align-items:center;gap:10px;justify-content:flex-end;flex:none;background:#161618;padding:17px 35px;border-top:1px solid #303033}
+footer .plain{background:none;border-color:transparent;color:#ceced4}
+footer .plain:hover{background:#ffffff0b}
+#message{font-size:13px;line-height:1.35;color:#ff838c;overflow-wrap:anywhere;user-select:text}
+#message:not(:empty){margin-top:12px}
+#working .content,#success .content{display:flex;flex-direction:column;justify-content:center;gap:12px}
+#working h1,#success h1{font-size:23px;letter-spacing:-.6px}
+#working h1{margin-bottom:13px}
+#line,#stats{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
+#step{font-weight:500}
+#pct{font-variant-numeric:tabular-nums;font-weight:600}
+.track{height:6px;border-radius:2px;overflow:hidden;background:#38383d;flex:none}
+#fill{height:100%;width:0;background:#f02940;transition:width .12s linear}
+#file{max-width:65%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#result,#installedPath,dialog p{font-size:14px;color:#bcbcc4}
+#installedPath{display:flex;gap:10px;align-items:center;margin-top:13px;user-select:text;font-size:13px;color:#e3e3e8;overflow-wrap:anywhere}
+#installedPath svg{width:18px;flex:none;color:#aaaab1}
+dialog{background:#202023;color:white;border:1px solid #414145;width:min(410px,95vw);padding:23px 25px 0;border-radius:9px}
+dialog::backdrop{background:#050507ad}
+dialog h2{margin:0 0 10px;font-size:19px}
+dialog footer{margin:24px -25px 0;padding:14px 22px}
+dialog button{padding:0 13px}
+@media(max-height:432px){header{height:112px}.brand{bottom:19px}.content{padding-top:16px}.choices{margin-top:15px}footer{padding-block:12px}}
+@media(max-width:590px){#print{width:36%}.brand strong{font-size:27px}.content,footer{padding-inline:22px}.brand{left:22px}}
+@media(prefers-reduced-motion:reduce){#fill{transition:none}}
+header{height:104px}.brand{bottom:18px}.brand strong{font-size:28px}
+#options .content{padding:16px 27px}.choices{display:flex;flex-wrap:wrap;gap:12px 23px;margin-top:12px}
+#modules{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin:9px 0}
+#modules label{width:100%;padding:8px;box-sizing:border-box;font-size:13px;border-radius:7px;background:#232327;border:1px solid #37373b;gap:8px}
+#modules label:has(:checked){background:#341e24;border-color:#913441}
+#modules small{display:block;color:#b9b6bd;font-size:11px}
+#modules input{accent-color:var(--red);flex:none}
+.mh{display:flex;justify-content:space-between;margin-top:14px;align-items:center}
+.mh button{padding:0 6px;height:24px;color:#ff8793;font-size:12px}
+#explain{font-size:12px;color:#c1bec6}#space{display:flex;flex-wrap:wrap}
+@media(max-width:600px){#modules{grid-template-columns:1fr 1fr}}
+@media(max-height:570px){
+header{height:74px}.brand{bottom:10px}.brand strong{font-size:23px}.brand small{margin-top:3px}
+#options .content{padding:6px 20px}.mh{margin-top:7px}#modules{gap:5px;margin:6px 0}
+#modules label{padding:5px;font-size:12px}#modules small{font-size:10px}.choices{gap:9px;margin-top:8px}.choices label{font-size:12px}
+#folder{margin-block:5px}footer{padding-block:10px}#explain{font-size:11px}
+}
+#craftOptions{margin-bottom:8px;font-size:12px;color:#c9c8d1}#craftOptions summary{cursor:pointer;font-weight:600;color:#ff8593;padding:6px 0}
+#editors{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin:12px 0}#editors label{font-size:12px;gap:6px;flex-wrap:wrap}#editors label small{margin-left:auto}#editors{grid-template-columns:repeat(2,minmax(0,1fr))}
+#modules{grid-template-columns:repeat(5,minmax(0,1fr))}
+#modules label{padding:7px 4px;gap:4px;font-size:12px;line-height:1.28;overflow-wrap:anywhere}#modules label input{flex:none}
+@media(max-width:670px){#modules{grid-template-columns:repeat(3,minmax(0,1fr))}#modules label{padding:4px;font-size:11px}}
+@media(max-height:570px){#modules{grid-template-columns:repeat(5,minmax(0,1fr))}#modules label{font-size:11px}#modules small{font-size:10px}}
+@media(max-height:570px){#modules label{padding-block:4px}#craftOptions{margin-bottom:3px}#explain{margin:4px 0}}</style>
+</head>
+<body oncontextmenu="return false">
+<header onmousedown="if(event.button===0&&!event.target.closest('nav'))send('drag')">
+<svg id="print" viewBox="0 0 252 142" preserveAspectRatio="xMaxYMid meet" aria-hidden="true">
+<defs>
+ <pattern id="ink" patternUnits="userSpaceOnUse" width="4" height="4"><rect width="4" height="1.45" fill="#ec1c35"/></pattern>
+ <path id="d" d="M22 0H73C95 0 106 18 98 41S73 79 48 79H0L10 57H64L75 26L56 39L25 25H11Z"/>
+</defs>
+<g transform="translate(92 13) scale(1.47)">
+  <path d="M-25 0H22L11 25H-36ZM-36 57H10L0 79H-46Z" fill="url(#ink)"/>
+  <use href="#d" fill="#f3223b"/>
+  <path d="M25 25L40 32L30 57H10Z" fill="#a91125"/>
+  <path d="M25 25L25 57H10Z" fill="#ed1c35"/>
+  <path d="M75 26L98 41L64 57Z" fill="#a91125"/>
+</g>
+</svg>
+<div class="brand"><strong>DeckManager</strong><small>Versão @VERSION@<i></i>Windows x64</small></div>
+<nav><button aria-label="Minimizar" onclick="send('min')"><svg width="12" height="12"><path d="M1 6.5H11" stroke="currentColor"/></svg></button><button aria-label="Fechar" onclick="send('close')"><svg width="12" height="12"><path d="M1 1L11 11M11 1L1 11" stroke="currentColor"/></svg></button></nav>
+</header>
+<section id="options">
+<div class="content">
+<h1 id="heading">Pasta de instalação</h1>
+<div id="folder">
+<div class="location"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M2 18V6Q2 4 4 4H10L13 7H20Q22 7 22 9V18Q22 20 20 20H4Q2 20 2 18Z M2 10H22"/></svg><span id="path" dir="ltr"></span></div>
+<button id="browse" onclick="send('browse')">Alterar…</button>
+</div>
+<div id="space"><span id="need"></span><i>·</i><span id="free"></span></div>
+<div class="mh"><h1>Escolha suas ferramentas</h1><button class="plain" id="all">Selecionar todas</button></div>
+<div id="modules"></div>
+<details id="craftOptions"><summary>Powered by ArtCraft · 10 editores opcionais <span id="craftCount"></span></summary>
+<p>Aplicativos independentes em desenvolvimento. A instalação baixa os pacotes oficiais pela internet. Os downloads são estimados. O espaço indicado abaixo considera apenas o DeckManager.</p>
+<div id="editors"></div><small>ArtCraft Team · getartcraft.com · Versões alfa podem apresentar falhas.</small></details><p id="explain"></p>
+<div class="choices">
+<label><input type="checkbox" id="desktop" checked>Criar atalho na área de trabalho</label>
+<label><input type="checkbox" id="launch" checked>Abrir o DeckManager ao concluir</label>
+</div>
+<div id="message" role="alert"></div>
+</div>
+<footer><button class="plain" onclick="send('close')">Cancelar</button><button class="primary" id="start" disabled>Instalar</button></footer>
+</section>
+<section hidden id="working">
+<div class="content">
+<h1 id="workingTitle">Instalando o DeckManager</h1>
+<div id="line"><span id="step"></span><span id="pct">0%</span></div>
+<div class="track" role="progressbar" aria-label="Instalação" aria-valuemin="0" aria-valuemax="100"><div id="fill"></div></div>
+<div id="stats"><span id="file"></span><span id="amount"></span></div>
+</div>
+<footer><button id="cancel" onclick="send('close')">Cancelar instalação</button></footer>
+</section>
+<section hidden id="success">
+<div class="content">
+<h1 id="complete">Instalação concluída</h1>
+<p id="result">O DeckManager está disponível no menu Iniciar.</p>
+<div id="installedPath"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M2 18V6Q2 4 4 4H10L13 7H20Q22 7 22 9V18Q22 20 20 20H4Q2 20 2 18Z M2 10H22"/></svg><span id="installed"></span></div>
+</div>
+<footer><button id="later" class="plain" onclick="send('close')">Fechar</button><button class="primary" id="finish">Abrir DeckManager</button></footer>
+</section>
+<dialog id="question"><h2>Cancelar instalação?</h2><p>Os arquivos temporários serão descartados e a versão atual será preservada.</p><footer><button class="plain" onclick="el('question').close();send('cancel')">Cancelar instalação</button><button class="primary" autofocus onclick="el('question').close()">Continuar</button></footer></dialog>
+<script>
+const el=id=>document.getElementById(id),text=(id,s)=>el(id).textContent=s
+const send=(cmd,other={})=>window.ipc?.postMessage(JSON.stringify({cmd,...other}))
+const fmt=n=>n>0&&n<1e6?Math.ceil(n/1000)+' KB':n>=1e9?(n/1e9).toLocaleString('pt-BR',{maximumFractionDigits:2})+' GB':Math.ceil(n/1e6)+' MB'
+const show=page=>{for(const section of document.querySelectorAll('section'))section.hidden=section.id!==page}
+let total=0,preview=false
+function meter(p){text('pct',p+'%');el('fill').style.width=p+'%';el('fill').parentNode.setAttribute('aria-valuenow',p)}
+const names={password:'Gerador de senhas',scan:'Verificar • ClamAV',upscale:'Upscayl',convert:'Converter',pack:'Compactar',extract:'Extrair',crypto:'Criptografia',drive:'Drive',premiere:'Premiere Downgrader',download:'Downloads',pdf:'PDF Tools',inspector:'Media Inspector',player:'Player',handbrake:'HandBrake · integração'}
+const editors=['PhotoCraft','VectorCraft','FilmCraft','PDFCraft','EffectCraft','AniCraft','SoundCraft','WordCraft','DeckCraft','GridCraft']
+const chosenEditors=()=>[...el('editors').querySelectorAll('input:checked')].map(e=>e.value)
+const chosen=()=>[...el('modules').querySelectorAll('input:checked')].map(e=>e.value)
+function choices(v){
+ const {tools,groups}=v.modules
+ const visible=chosen()
+ const keep=el('modules').children.length>0
+ const previous=chosenEditors()
+ el('editors').innerHTML=editors.map((title,i)=>{
+ const k=title.toLowerCase(),installed=v.craftInstalled?.[k]
+ return '<label><input type="checkbox" value="'+k+'" '+(installed?'checked disabled':previous.includes(k)?'checked':'')+'>'+(window.craftIcons?.[k]?'<img width="23" height="23" alt="" src="'+window.craftIcons[k]+'">':'')+'<span>'+title+'</span>'+(installed?' ✓':' <small>≈ '+[216,260,123,166,106,36,28,175,111,63][i]+' MB</small>')+'</label>'
+ }).join('')
+ const sum=(list,unit)=>[...new Set(list.flatMap(k=>tools[k].groups))].reduce((n,g)=>n+(groups[g].ready?0:groups[g][unit]),0)
+ el('modules').innerHTML=Object.entries(names).map(([k,t])=>'<label><input type="checkbox" value="'+k+'" '+((keep?visible.includes(k):tools[k].selected)?'checked':'')+'><span>'+t+'<small>'+(tools[k].ready?(tools[k].groups.length?'Já disponível':'Incluído na base'):'+'+fmt(sum([k],'size')))+'</small></span></label>').join('')
+ function calc(){
+ const keys=chosen(),cost=sum(keys,'size')
+ total=v.size+cost
+ text('need',fmt(total)+' no disco'+(v.offline?'':' · '+(cost?fmt(sum(keys,'length')):'0 MB')+' para baixar'))
+ text('explain',v.existing?'Desmarcar desativa a ferramenta e mantém os arquivos instalados.':'Adicione outras ferramentas depois em Configurações → Ferramentas.')
+ text('craftCount',chosenEditors().length?'· '+chosenEditors().length+' selecionados':'')
+ const error=!keys.length&&!chosenEditors().length?'Selecione pelo menos uma ferramenta.':!v.size?'Instalador incompleto.':v.free<total+16777216+Math.min(cost,181000000)?'Espaço insuficiente para instalar.':''
+ el('start').disabled=!!error;text('message',error)
+ text('all',keys.length===Object.keys(names).length?'Desmarcar todas':'Selecionar todas')
+ }
+ el('editors').onchange=calc
+ el('modules').onchange=calc
+ el('all').onclick=()=>{const on=chosen().length!==Object.keys(names).length;for(const e of el('modules').querySelectorAll('input'))e.checked=on;calc()}
+ calc()
+}
+function receive(v){
+ if(v.path){
+   preview=!!v.preview
+   total=v.size
+   text('path',v.path);el('path').title=v.path;text('installed',v.path)
+   text('need',fmt(total)+' necessários');text('free',fmt(v.free)+' disponíveis')
+   el('browse').hidden=v.locked
+   text('heading',v.locked?'Pasta da instalação atual':'Pasta de instalação')
+   text('start',v.existing?(v.locked?'Atualizar':'Reinstalar'):'Instalar')
+   text('workingTitle',v.existing?'Atualizando o DeckManager':'Instalando o DeckManager')
+   text('complete',v.existing?'Atualização concluída':'Instalação concluída')
+   const error=!total?'O instalador está incompleto. Baixe o pacote novamente.':v.free<total+16777216?'Espaço insuficiente para instalar.':''
+   el('start').disabled=!!error;text('message',error)
+   if(v.modules)choices(v)
+   if(v.smoke&&total){
+     const fits=()=>[...document.querySelectorAll('section:not([hidden]) .content,footer')].every(x=>x.scrollWidth<=x.clientWidth+1&&x.scrollHeight<=x.clientHeight+1)
+     send('diagnostic',{step:1,total,fit:fits(),height:innerHeight,layout:[...document.querySelectorAll('section:not([hidden]) .content,footer')].map(e=>[e.scrollHeight,e.clientHeight,e.scrollWidth,e.clientWidth])})
+     if(!fits())return
+     receive({done:total/2,group:'runtime',file:'ffmpeg.exe'})
+     send('diagnostic',{step:2,fit:fits(),meter:el('pct').textContent})
+     if(el('pct').textContent!=='49%'||!fits())return
+     receive({commit:true});receive({finished:true})
+     send('diagnostic',{step:3,fit:fits()})
+     if(!el('success').hidden&&el('cancel').disabled&&fits())send('checked')
+   }
+ }
+ if(v.craft){
+ const name=editors.find(e=>e.toLowerCase()===v.craft)
+ text('step','Powered by ArtCraft · '+name)
+ meter(v.total?Math.floor(98*v.received/v.total):0)
+ text('file',!v.total?'Consultando a versão oficial…':v.received===v.total?'Verificando e extraindo…':'Baixando…')
+ text('amount',v.total?fmt(v.received)+' de '+fmt(v.total):'')
+ }
+ if(v.done){
+   show('working');meter(Math.floor(98*v.done/total))
+   text('file',v.file);text('amount',fmt(v.done)+' de '+fmt(total))
+   text('step',({probe:'Media Inspector',premiere:'Premiere Downgrader',pack:'Compactar',extract:'Extrair',drive:'Drive',crypto:'Criptografia',pdf:'PDF Tools',media:'FFmpeg',video:'Downloads',av:'ClamAV',ai:'Upscayl',runtime:'Ferramentas de mídia',models:'Modelos de imagem',bin:'Ampliação de imagens',clamav:'Proteção com ClamAV','yt-dlp.exe':'Gerenciador de downloads'})[v.group]||'Arquivos do DeckManager')
+ }
+ if(v.ask&&!el('question').open)el('question').showModal()
+ if(v.commit){el('question').close();el('cancel').disabled=true;meter(99);text('step','Finalizando instalação');text('file','Configurando atalhos')}
+ if(v.error){el('question').close();show('options');text('message',v.error==='Cancelado'?'Instalação cancelada.':v.error);el('message').scrollIntoView({block:'nearest'})}
+ if(v.finished){
+   meter(100);show('success');el('later').hidden=!el('launch').checked
+   text('finish',el('launch').checked?'Abrir DeckManager':'Concluir');el('finish').focus()
+ }
+ if(v.launchError){text('result','Abra o DeckManager pelo menu Iniciar.');el('launch').checked=false;el('later').hidden=true;text('finish','Fechar')}
+}
+el('start').onclick=()=>{
+ meter(0);el('cancel').disabled=false;text('step','Preparando arquivos');text('file','');text('amount','')
+ show('working')
+ if(preview){receive({done:total*.52,group:'runtime',file:'ffmpeg.exe'});return}
+ send('start',{tools:[...chosen(),...chosenEditors()],desktop:el('desktop').checked})
+}
+el('finish').onclick=()=>send(el('launch').checked&&!preview?'launch':'close')
+document.addEventListener('keydown',e=>{
+ if(e.key==='Escape'&&!el('question').open)send('close')
+ if(preview&&e.key==='ArrowRight')receive({finished:true})
+ if(preview&&e.key==='ArrowLeft')show('options')
+})
+window.onerror=(msg,url,line)=>send('diagnostic',{msg,line});send('ready')
+</script></body></html>
+

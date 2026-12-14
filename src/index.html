@@ -1,0 +1,409 @@
+<!doctype html><html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; media-src http://dmstream.localhost; img-src data: http://dmimage.localhost http://deckart.localhost">
+<title>DeckManager</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#faf8fa;background:#0e0e11;font:14px 'Segoe UI',sans-serif;--red:#ff4053;--dim:#aaa7b0;color-scheme:dark;user-select:none}button,input,select{font:inherit;color:inherit;border:0;border-radius:9px;padding:0 14px;min-width:0;height:40px;background:#28282f}button{cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:9px;font-weight:600;white-space:nowrap;transition:.16s}button:hover{background:#393940}button:active{transform:scale(.97)}button:disabled,fieldset:disabled{opacity:.45;cursor:default}input,select{width:100%;border:1px solid #ffffff0d;outline:none}input:focus,select:focus{border-color:var(--red)}input::placeholder{color:#98959f}svg{width:19px;height:19px;flex-shrink:0}header,nav,.row,.brand,.tools,.pair{display:flex;align-items:center;gap:10px}header{height:76px;border-bottom:1px solid #ffffff10;padding:0 3%;gap:5%}.brand{font-weight:750;font-size:23px;letter-spacing:-.7px}.brand svg{width:35px;height:35px}nav{gap:4px}nav button,.ghost{background:transparent;color:var(--dim)}nav button.active{background:#ff35451a;color:#ff6071}header>.ghost{margin-left:auto}main{display:grid;grid-template-columns:minmax(0,1fr) clamp(305px,27%,370px);gap:26px;padding:26px 3%;height:calc(100vh - 76px)}section{min-width:0;display:flex;flex-direction:column;gap:18px;overflow:auto}aside,dialog{background:#19191e;border-radius:18px;border:1px solid #ffffff0c;padding:22px;overflow:auto}h1,h2,h3,p{margin:0}h1{font-size:clamp(24px,2.4vw,36px);letter-spacing:-1px;line-height:1.15}h2{font-size:20px;letter-spacing:-.4px}h3{font-size:16px}p,small{color:var(--dim);line-height:1.55}small{font-size:12px}.hero{position:relative;overflow:hidden;background:radial-gradient(ellipse at 87% 90%,#ca1836,transparent 58%),linear-gradient(112deg,#24181f,#430d1b 65%,#8d1027);border:1px solid #ff647426;border-radius:18px;min-height:188px;display:flex;align-items:center;padding:26px 4%;flex-shrink:0}.hero>div{z-index:1;max-width:67%}.hero p{margin:10px 0 0;color:#ebcdd2}.hero>svg{position:absolute;right:-3%;width:48%;height:101%;top:-1%;pointer-events:none}.tag{color:#ff8792;font-size:11px;letter-spacing:2px;font-weight:700;margin-bottom:12px}.primary{background:#f03349;color:white}.primary:hover{background:#ff485e}.tools{flex-wrap:wrap}.tools button{font-size:13px}.push{margin-left:auto}.compact{width:39px;padding:0}.listHead{justify-content:space-between}.listHead button{font-size:13px;height:32px;padding:0 6px}.listHead h2{margin-right:auto}.muted{color:var(--dim)}#grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(174px,1fr));align-content:start;gap:13px;overflow:auto;min-height:160px;flex:1;padding-right:3px}#grid:empty{display:none}.card{height:auto;display:block;text-align:left;background:#1d1d23;border:2px solid transparent;border-radius:14px;padding:0;overflow:hidden}.card:hover{border-color:#68636e}.card.chosen{border-color:var(--red);background:#2b1d23}.cover{position:relative;display:grid;place-items:center;height:98px;background:radial-gradient(ellipse at bottom,var(--tone),transparent 80%),repeating-radial-gradient(ellipse at 90% 168%,#ffffff10 0 1px,transparent 2px 14px),#261522}.cover>svg{width:50px;height:50px;filter:drop-shadow(0 6px 6px #0006)}.tick{position:absolute;top:10px;left:10px;background:#16141980;border:1px solid #fff9;border-radius:6px;display:grid;place-items:center;width:22px;height:22px}.chosen .tick{background:#f4334b;border-color:#ff5669}.meta{padding:12px;min-width:0}.meta div,#dest{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.meta small{font-weight:400}.empty{flex:1;min-height:195px;border:1.5px dashed #43414a;border-radius:17px;background:#16161a;display:grid;place-content:center;text-align:center;gap:9px;padding:22px}.empty>svg{margin:0 auto 7px;width:54px;height:54px;color:#ff5265;border-radius:16px;background:#fc385018;padding:13px}fieldset{border:0;margin:0;padding:0;min-width:0}label{display:block;color:#ceccd4;font-weight:600;font-size:13px;margin:17px 0 8px}aside h2 svg{color:#ff5468}hr{border:none;border-top:1px solid #ffffff13;margin:19px 0}.pair>*{flex:1;min-width:0}.check{display:flex;gap:8px;align-items:center;font-weight:400}.check input{width:16px;height:16px;accent-color:#f03349;margin:0}#dest{display:block;text-align:left;flex:1;font-weight:400;direction:rtl;text-align:left}#go{width:100%;height:48px;font-size:15px;margin-top:13px}.track{height:5px;border-radius:3px;background:#323137;margin-top:12px;overflow:hidden}.track div{height:100%;background:#ff4258;transition:width .25s}#status{overflow-wrap:anywhere;font-size:13px}.summary{margin-bottom:12px}#drive{padding:26px;border-radius:15px;background:#19191e}#drive p{margin-top:14px}.busy section,.busy nav{pointer-events:none;opacity:.65}dialog{color:white;width:min(610px,85vw);max-height:80vh}dialog::backdrop{background:#000a}#events{user-select:text;overflow-wrap:anywhere}#events div{padding:14px 0;border-top:1px solid #ffffff15}#events b{color:#ff7081}.good b{color:#7be6b2!important}::-webkit-scrollbar{width:7px}::-webkit-scrollbar-thumb{background:#39383f;border-radius:9px}[hidden]{display:none!important}
+@media(max-width:1060px){header{gap:2%;padding:0 2%}nav button,header button{padding:0 9px}main{padding:18px 2%;gap:16px}.hero{min-height:157px}.tools{gap:6px}.tools button{padding:0 10px}aside{padding:17px}.listHead{gap:3px}}
+body.home main{display:block;overflow:auto}body.home section{overflow:visible;gap:24px;max-width:1450px;margin:auto}body.home aside,body.home #grid,body.home #tools,body.home #empty,body.home #listHead{display:none!important}
+#downloadPanel,#privacy{background:#1b1b22;padding:22px;border-radius:16px}textarea{width:100%;margin:16px 0 10px;display:block;resize:vertical;min-height:150px;padding:14px;border:1px solid #393842;border-radius:11px;background:#111116;font:14px/1.7 'Segoe UI';color:white;outline:none}textarea:focus{border-color:var(--red)}#privacy{padding:16px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}#privacy p{flex:1;min-width:180px;font-size:13px}#privacy button{font-size:13px}#events button{margin-top:8px}#events code{display:block;color:#bfbcc7;margin-top:6px;user-select:all;white-space:normal}.artIcon{position:absolute;right:13%;width:18%;aspect-ratio:1;border:1px solid #ffffff63;border-radius:26%;background:linear-gradient(150deg,#ff96a2,#f72e4a 42%,#9a001e);display:grid;place-items:center;transform:rotate(-12deg);box-shadow:0 10px 0 #880721,0 30px 52px #37041288,inset 0 2px 6px #ffffff80}.artIcon svg{width:56%;height:56%;stroke-width:1.5}.hero.alt>svg g[transform^=translate],.hero.alt>svg>ellipse{display:none}.hero .artIcon{z-index:0}.hero .artIcon[hidden]{display:none}#grid{flex-shrink:0}#scanBox p{margin:14px 0}.busy .tools,.busy #headline{pointer-events:none}
+
+/*SETTINGS_STYLE*/
+#scanBox{padding-top:20px}
+/*PREVIEW_STYLE*/
+/*NOTIFICATION_STYLE*/
+/*LAUNCHER_STYLE*/
+/*EXTRAS_STYLE*/
+</style>
+<header><button class="brand" onclick="tab('home')" title="DeckManager"><img width="37" height="37" alt="" src="data:image/png;base64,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"><span>DeckManager</span></button><nav><button id="start" onclick="tab('home')">Início</button><button id="library" onclick="library()">Ferramentas</button></nav>
+<div id="pins"></div><label id="finder"><input id="findTool" type="search" placeholder="Buscar ferramentas" aria-label="Buscar ferramentas" autocomplete="off"><kbd>Ctrl K</kbd></label><div class="railActivity"><button id="toTray" class="ghost" title="Enviar para a bandeja" onclick="send({action:'hideTray'})"></button><button class="ghost" id="activity" onclick="openActivity()" data-i="clock" title="Atividade"></button><button class="ghost" id="bell" title="Notificações" aria-label="Notificações" aria-expanded="false" aria-haspopup="dialog" aria-controls="inbox" onclick="openFeed()"><span id="badge" hidden></span></button></div><button class="ghost" id="gear" title="Configurações" onclick="openSettings()"></button></header>
+<main><section>
+<div class="spot">
+<div class="hero"><div class="copy"><div id="tag"></div><h1></h1><p id="desc"></p><button id="heroBtn"></button></div><img id="art" alt=""></div>
+<div id="featured"></div></div>
+<div id="toolWork" class="extraBody" hidden></div>
+<div id="viewer" hidden>
+  <div id="photoStage">
+    <div id="upMeter" hidden><div><span id="upFile"></span><strong id="upPct"></strong></div><progress id="upBar" max="100" value="0" aria-label="Upscayl"></progress></div>
+    <div id="photoPlane"><img id="photoBefore" draggable="false" alt="Original"><div id="photoClip"><img id="photoAfter" draggable="false" alt="Upscayl"></div></div>
+    <span id="beforeTag"></span><span id="afterTag"></span>
+    <div id="divider" role="slider" tabindex="0" aria-label="Antes / Depois" aria-valuemin="0" aria-valuemax="100"><span>‹ ›</span></div>
+    <span id="photoMessage" hidden></span>
+  </div>
+  <div id="photoBar"><strong id="photoName"></strong>
+    <button id="zoomOut" title="Reduzir" onclick="zoomPhoto(1/1.5)">−</button>
+    <button id="zoomValue" title="Ajustar à janela" onclick="resetPhoto()">100%</button>
+    <button id="zoomIn" title="Ampliar" onclick="zoomPhoto(1.5)">+</button>
+    <button id="expandPhoto" title="Tela cheia" onclick="expandPhoto()" data-i="upscale"></button>
+  </div>
+</div>
+<div id="deck"><div class="galleryHead"><h2 id="galleryTitle"></h2>
+<button class="ghost" id="allTools" onclick="library()">Ver todas</button>
+<div id="views"><button title="Grade" id="squares"></button><button title="Lista" id="rows"></button></div></div>
+<div id="tiles"></div><p id="noTools" hidden>Nenhuma ferramenta encontrada.</p></div>
+<div id="downloadPanel" hidden><div class="row"><h2>Links de mídia</h2><button class="ghost push" onclick="document.getElementById('urls').value='';summary()">Limpar</button></div><textarea spellcheck="false" placeholder="Cole um link por linha&#10;https://…" id="urls" oninput="summary()"></textarea><p>Use links de vídeos ou áudios que você tem autorização para baixar. Links repetidos entram uma só vez na fila.</p></div>
+<div id="privacy" hidden><p>Verificação online opcional. O envio manual pode compartilhar o arquivo com terceiros. Evite conteúdo privado.</p><button data-i="open" onclick="openService('vt')">VirusTotal</button><button data-i="open" onclick="openService('jotti')">Jotti</button></div>
+<div class="tools" id="tools"><button id="batch" class="primary" data-i="folder" onclick="pick('batch')">Escolher origem</button><button id="folders" data-i="plus" onclick="pick('folders')">Pastas</button><button data-i="file" onclick="pick('files')">Arquivos</button><button class="ghost push compact" title="Limpar tudo" onclick="clearInspection();items=[];draw()" data-i="trash"></button></div>
+<fieldset id="passPanel" hidden><div class="pair"><div><label for="secret">Senha</label><input id="secret" type="password" autocomplete="off" spellcheck="false">
+</div><div id="confirmBox"><label for="confirmSecret">Confirmar senha</label><input id="confirmSecret" type="password" autocomplete="off" spellcheck="false"></div></div><p id="passHint">Use uma senha longa e única. Guarde-a para recuperar os arquivos.</p>
+</fieldset><div id="drive" hidden><h2>Importar do Google Drive</h2>
+<label for="url">Link público de arquivo ou pasta</label>
+<input id="url" autocomplete="off" placeholder="https://drive.google.com/…" oninput="id('name').value='';summary()">
+<div id="driveFolder" hidden><label for="name">Nome da nova pasta</label><input id="name" placeholder="Usar o nome original" maxlength="160" autocomplete="off"></div>
+<p id="driveHelp"></p></div>
+<div id="inspection" hidden>
+<div class="inspectHead"><strong id="inspectionTitle" role="status"></strong>
+<button class="ghost" id="rescan">Verificar novamente</button></div>
+<div id="partWarnings"></div></div>
+<div id="estimates" hidden>
+<div class="estimateHead"><strong>Estimativa por pacote</strong><small>O tamanho final depende da compressão.</small></div>
+<div id="estimateList"></div></div>
+<div id="listHead" class="row listHead"><h2 id="amount"></h2><input id="search" placeholder="Buscar…" style="width:28%;height:34px" oninput="draw()"><button id="all" class="ghost" onclick="toggleAll()"></button></div>
+<div class="empty" id="empty"></div><div id="grid"></div>
+</section>
+<aside><h2 class="row" data-i="sliders">Configuração</h2>
+<div id="toolOptions" class="extraBody" hidden></div>
+<fieldset id="settings">
+<div id="cryptoBox" hidden>
+<div class="directions"><button id="encrypt">Criptografar</button><button id="decrypt">Descriptografar</button></div>
+<div id="methods">
+<button id="automatic">Automático por arquivo</button>
+<div id="cipherList"></div>
+</div>
+<p id="decodeHelp">AGE, DMAES e DMX restauram o arquivo. ZIP, 7Z e RAR são extraídos em pastas separadas. Use a senha original.</p>
+</div><div id="destination"><label>Destino</label><div class="row"><button id="dest" onclick="pick('dest')">Escolher pasta</button><button id="openDest" class="compact" title="Abrir destino" data-i="open" onclick="openDest()"></button></div>
+<button id="sourceReset" class="ghost" hidden onclick="dest='';summary()">Usar pasta de origem</button>
+</div>
+<div id="driveOptions" hidden><label class="row"><input type="checkbox" id="unzipDrive" onchange="summary()" checked>Extrair se for um ZIP</label><p>Para ZIP simples, sem senha ou partes. Desmarque para guardar o arquivo original.</p></div>
+<div id="premiereGuide" hidden>
+<strong>Compatibilidade · v1</strong>
+<p>O DeckManager ajusta apenas a versão interna do projeto. O arquivo original e as mídias ficam intactos.</p>
+<small>Exemplo de saída</small><div>Timeline - Downgrade.prproj</div>
+</div>
+<div id="downloadSettings" hidden><label>Formato de saída</label><select id="downloadFormat" onchange="config()"><optgroup label="Vídeo"><option value="auto">Vídeo · Original</option><option value="mp4">Vídeo · MP4</option><option value="mkv">Vídeo · MKV</option><option value="webm">Vídeo · WebM</option></optgroup><optgroup label="Áudio"><option value="mp3">Áudio · MP3</option><option value="flac">Áudio · FLAC</option><option value="wav">Áudio · WAV</option><option value="m4a">Áudio · M4A</option><option value="opus">Áudio · Opus</option></optgroup></select><div id="resolution"><label>Resolução máxima</label><select id="height"><option value="best">Melhor disponível</option><option value="2160">4K · 2160p</option><option value="1440">1440p</option><option value="1080">1080p</option><option value="720">720p</option><option value="480">480p</option><option value="360">360p</option></select></div><label class="check"><input id="verify" type="checkbox" checked>Verificar com ClamAV</label><small>Limite de 2.000 MiB por arquivo. Se a análise falhar, o download temporário será descartado.</small><br></div>
+<div id="upSettings" hidden><label>Modelo Upscayl</label><select id="model"><option value="upscayl-standard-4x">Standard</option><option value="upscayl-lite-4x">Lite · mais rápido</option><option value="digital-art-4x">Digital Art</option><option value="high-fidelity-4x">High Fidelity</option><option value="ultrasharp-4x">Ultrasharp</option><option value="remacri-4x">Remacri</option><option value="ultramix-balanced-4x">Ultramix Balanced</option></select><div class="pair"><div><label>Ampliação</label><select id="scale" onchange="config()"><option value="1">1×</option><option value="2" selected>2×</option><option value="3">3×</option><option value="4">4×</option></select></div><div><label>Formato</label><select id="imageFmt"><option value="png">PNG</option><option value="jpg">JPG</option><option value="webp">WebP</option></select></div></div><br></div>
+<div id="scanBox" hidden><button type="button" onclick="updateDb()" data-i="drive">Atualizar bases do ClamAV</button><p>O ClamAV verifica os itens neste PC. Cada arquivo individual recebe um código SHA-256 em Atividade.</p><p>Você decide se quer consultar o código no VirusTotal. O DeckManager não envia o arquivo ao site.</p></div>
+<div id="output"><div class="pair"><div><label>Formato</label><select id="fmt" onchange="config()"></select></div><div id="quality"><label>Compressão</label><select id="level" onchange="summary()"><option value="1">Rápida</option><option value="5" selected>Normal</option><option value="9">Máxima</option><option value="0">Nenhuma</option></select></div></div>
+<div id="parts">
+<label class="volumeSwitch"><span>Dividir em partes</span><input id="split" type="checkbox" role="switch" onchange="config();revealVolumes()"></label>
+<div id="volumeControls" hidden>
+<div id="splitMode"><button id="bySize" type="button">Por tamanho</button><button id="byCount" type="button">Por quantidade</button></div>
+<div id="countOptions" hidden><label for="partCount">Partes por pacote</label>
+<div class="stepper"><button type="button" id="minusPart" title="Diminuir" data-step="-1">−</button>
+<input id="partCount" type="text" inputmode="numeric" value="4" oninput="summary()" aria-describedby="partTip" autocomplete="off">
+<button type="button" id="plusPart" title="Aumentar" data-step="1">+</button></div></div>
+<div id="sizeOptions">
+<label for="custom">Tamanho máximo por parte</label>
+<div class="volumeSize"><input type="text" inputmode="decimal" id="custom" maxlength="16" value="500" oninput="summary()" aria-describedby="partTip" autocomplete="off">
+<select id="volumeUnit" aria-label="Unidade" onchange="summary()"><option>KB</option><option selected>MB</option><option>GB</option><option>MiB</option><option>GiB</option></select></div>
+<div id="presets"><button type="button">100 MB</button><button type="button">500 MB</button><button type="button">1 GB</button><button type="button">2 GB</button></div>
+</div><small id="partTip" aria-live="polite"></small>
+</div></div></div>
+<div id="old"><label>Senha de origem, se houver</label><input id="oldpass" type="password" autocomplete="off"></div>
+<div id="security"><label class="check"><input type="checkbox" id="secure" onchange="config()">Criptografar com senha · AES-256</label><div id="passwords"><small>Para ZIP, use uma senha sem acentos.</small><input id="password" type="password" placeholder="Senha" autocomplete="new-password"><input id="repeat" type="password" placeholder="Confirmar senha" style="margin-top:8px" autocomplete="new-password"></div></div>
+<label class="check" id="protect" title="Ignorar .env, .env.*, .pem, .pfx, id_rsa, id_ed25519 e credentials.json"><input type="checkbox" id="private" onchange="summary()" checked>Excluir arquivos sensíveis conhecidos</label>
+<small id="info"></small></fieldset><hr>
+<div class="row summary"><h3 id="count"></h3></div><p id="status">Aguardando seleção</p><div class="track"><div id="progress" style="width:0"></div></div>
+<button class="primary" id="go" onclick="run()"></button><button id="scanResults" hidden onclick="showScan()">Ver resultados</button><button id="details" hidden class="ghost" style="width:100%;margin-top:5px" onclick="openActivity()">Ver detalhes</button></aside></main>
+<dialog class="panel" id="scanReport"></dialog><dialog class="panel" id="vaultDialog"></dialog><dialog class="panel" id="studioDialog"></dialog><div id="dockBar" hidden><strong id="dockTitle"></strong><button onclick="send({action:'craftDetach',maximize:true})">Maximizar editor</button><button onclick="send({action:'craftDetach'})">Abrir em janela separada</button></div><dialog id="preferences" class="panel"></dialog><dialog id="inbox" class="panel" aria-labelledby="inboxTitle"></dialog><div class="note" role="status" id="toast" hidden onclick="openFeed()"></div><dialog id="log"><div class="row"><h2>Atividade da sessão</h2><button class="compact push" title="Fechar" onclick="this.closest('dialog').close()">✕</button></div><p style="margin:15px 0">Resultados por arquivo ou pasta</p><div id="events"></div></dialog>
+<script>
+const id=x=>document.getElementById(x),value=x=>id(x).value,show=(x,b)=>id(x).hidden=!b,txt=(x,t)=>id(x).textContent=t
+const paths={home:'M3 10 12 3 21 10V21H15V14H9V21H3Z',download:'M3 5H21V18H3Z M10 9L15 11.5 10 14Z M8 21H16',scan:'M12 2 21 6Q21 18 12 22Q3 18 3 6Z M8 12L11 15L16 9',upscale:'M3 9V3H9 M15 3H21V9 M3 15V21H9 M15 21H21V15 M5 18L11 11 15 15 18 12 21 15',folder:'M2 6Q2 4 4 4H9L12 7H20Q22 7 22 9V18Q22 20 20 20H4Q2 20 2 18Z M2 10H22',file:'M5 3H14L19 8V21H5Z M14 3V9H19 M9 13H15 M9 17H14',clock:'M21 12A9 9 0 1 1 12 3A9 9 0 0 1 21 12 M12 7V12L16 14',plus:'M4 12H20 M12 4V20',trash:'M3 6H21 M9 6V3H15V6 M6 6L7 21H17L18 6 M10 10V17 M14 10V17',open:'M14 3H21V10 M21 3L11 13 M10 5H4V20H19V14',check:'M5 12L10 17L20 6',sliders:'M3 7H9 M13 7H21 M3 17H13 M17 17H21 M9 5H13V9H9Z M13 15H17V19H13Z',pack:'M3 4H21V9H3Z M5 9V20H19V9 M10 13H14',extract:'M3 13V20H21V13 M12 3V15 M7 10L12 15L17 10',convert:'M3 8H21L16 3 M21 16H3L8 21',drive:'M7 18Q2 18 2 13Q2 9 6 9Q9 0 16 6Q18 7 18 10Q23 10 22 15Q21 18 18 18 M12 11V21 M9 18L12 21L15 18',arrow:'M3 12H21 M15 6L21 12L15 18'}
+const icon=k=>'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="'+paths[k]+'"/></svg>'
+document.querySelectorAll('[data-i]').forEach(e=>e.insertAdjacentHTML('afterbegin',icon(e.dataset.i)))
+const modes={premiere:['Premiere Downgrader','Premiere Downgrader','Prepare cópias de projetos .prproj para tentar abri-los em versões anteriores do Premiere Pro.','Criar cópias'],crypto:['Criptografia','Criptografia','Proteja cada arquivo com senha ou recupere o conteúdo original.','Criptografar'],home:['Início','Compactação em massa','Escolha suas pastas e crie um pacote separado para cada uma.',''],download:['Downloads','Vídeos e áudios','Cole os links e escolha a qualidade da mídia.','Iniciar downloads'],upscale:['Upscayl','Ampliação com IA','Aumente suas imagens em até 4× com processamento local.','Ampliar imagens'],scan:['Verificar','Verificar arquivos','Analise arquivos e pastas antes de abrir ou compartilhar.','Verificar seleção'],pack:['Compactar','Compactação em massa','Crie um pacote separado para cada pasta ou arquivo.','Compactar seleção'],extract:['Extrair','Extração em massa','Extraia cada pacote em uma pasta separada.','Extrair seleção'],convert:['Converter','Conversão em massa','Converta arquivos do mesmo tipo para um novo formato.','Converter seleção'],drive:['Drive','Do Drive para a pasta','Baixe arquivos e pastas do Google Drive direto no PC.','Baixar']}
+const archives=['zip','7z','tar','wim'],groups={'Pacotes':archives,'Imagens':['jpg','png','webp','bmp'],'Áudio':['mp3','wav','flac','ogg','m4a'],'Vídeo':['mp4','mkv','mov','webm']}
+const archiveRE=/\.(zip|7z|rar|tar|gz|bz2|xz|zst|tgz|iso|cab|wim|001|jar|apk|zipx)$/i
+let current=0,currentName="";let mode='pack',items=[],dest='',busy=false,total=0
+const send=obj=>window.ipc.postMessage(JSON.stringify({...obj,mode}))
+const pick=kind=>send({action:'pick',kind}),openDest=()=>{const folder=dest||originFolder();if(folder)send({action:'open',dest:folder});else pick('dest')}
+function tab(m){
+ if(busy||lab?.waiting)return
+ if(m==='craft')return openStudio()
+ if(m!=='home'&&!toolActive(m)){
+ openSettings('tools')
+ const b=id('prefContent').querySelector('[data-install="'+m+'"]')
+ if(b){b.scrollIntoView({block:'center'});b.focus({preventScroll:true})}
+ return
+ }
+ if(isWorkspace(m)&&(craftWork||addingTool))return
+ if(isWorkspace(mode)&&mode===m)return
+ if(m==='download'){
+ const check=id('verify')
+ check.disabled=!toolActive('scan')
+ if(check.disabled)check.checked=false
+ check.parentElement.title=check.disabled?tr('Instale o ClamAV em Configurações → Ferramentas.'):''
+ }
+ if(busy||m===mode&&items.length)return
+ if(id('generated'))id('generated').value=''
+ closeMedia();id('toolWork').replaceChildren();id('toolOptions').replaceChildren();lab=null
+ document.body.classList.toggle('workspace',isWorkspace(m))
+ show('toolWork',isWorkspace(m));show('toolOptions',isWorkspace(m))
+ clearInspection();clearPhotos();if(mode!==m)dest='';mode=m;items=[];document.body.classList.toggle('home',m==='home')
+ launchPage(m)
+ show("cryptoBox",m==="crypto");show("passPanel",m==="crypto");cryptoMode(false)
+ show('premiereGuide',m==='premiere');show('downloadPanel',m==='download');show('privacy',m==='scan');show('scanBox',m==='scan');show('destination',m!=='scan');show('upSettings',m==='upscale');show('downloadSettings',m==='download')
+ document.querySelector('main').scrollTop=0;document.querySelector('section').scrollTop=0;document.querySelector('aside').scrollTop=0
+ id('settings').scrollTop=0;id('search').value=''
+ for(const x of ['password','repeat','oldpass'])id(x).value=''
+ id('secure').checked=false;id('split').checked=false;volumeMode(false);id('settings').scrollTop=0
+ show('tools',!['home','drive','download'].includes(m));show('drive',m==='drive');show('folders',['pack','scan'].includes(m))
+ id('batch').innerHTML=icon('folder')+(m==='pack'?'Carregar subpastas':'Carregar pasta')
+ id('fmt').innerHTML=Object.entries(groups).slice(0,m==='convert'?4:1).map(([label,list])=>'<optgroup label="'+label+'">'+list.map(x=>'<option value="'+x+'">'+x.toUpperCase()+'</option>').join('')+'</optgroup>').join('')
+ show('scanResults',m==='scan'&&scanRows.length>0);show('upMeter',false)
+ show('driveOptions',false)
+ if(isWorkspace(m)){
+  if(m==='password')passwordTool()
+  else if(['handbrake','player'].includes(m))openMedia(m)
+  else openLab(m)
+  enter(id('toolWork'));localize();return
+ }
+ config();draw()
+}
+function config(){
+ const a=archives.includes(value('fmt')),o=mode==='pack'||mode==='convert',z=['zip','7z'].includes(value('fmt'))
+ show('output',o);show('quality',z);show('parts',a);show('old',mode==='extract'||mode==='convert'&&a);show('security',o&&z);show('passwords',id('secure').checked);show('protect',mode==='pack')
+ show('volumeControls',id('split').checked)
+ const profile=window.toolState?.tools[mode]?.controls
+ if(profile&&!window.smoke)for(const key of ['tools','drive','folders','cryptoBox','passPanel','output','protect','old','destination'])show(key,profile.includes(key))
+ show('resolution',['auto','mp4','mkv','webm'].includes(value('downloadFormat')))
+ txt('info',mode==='premiere'?'A abertura não é garantida. Confira sequências, efeitos, fontes e plugins ao abrir a cópia.':mode==='download'?'Uma mídia por link. O formato original evita recodificação. A disponibilidade depende da fonte.':mode==='upscale'&&value('scale')==='1'?'1× aplica o modelo de IA e mantém as dimensões originais. O resultado depende da imagem e do modelo.':mode==='upscale'?'Entrada em PNG, JPG ou WebP. Imagens maiores exigem mais memória da GPU.':mode==='scan'?'Nenhum antivírus garante que um arquivo esteja seguro.':mode==='drive'?'O link precisa permitir acesso e download sem login.':mode==='extract'?'Selecione qualquer parte. Mantenha todos os volumes na mesma pasta.':mode==='convert'?(a?'A conversão de pacotes usa espaço temporário para a extração.':'Selecione arquivos de mídia compatíveis com o formato de saída.'):'Arquivos com nomes repetidos ganham um número. Os originais são preservados.')
+ summary()
+}
+const visible=()=>items.filter(x=>x.name.toLowerCase().includes(value('search').toLowerCase()))
+function toggleAll(){const v=visible(),on=!v.every(x=>x.on);v.forEach(x=>x.on=on);draw()}
+function bytes(n){let i=0;while(n>=1024&&i<4){i++;n/=1024}return n.toLocaleString(prefs.lang,{maximumFractionDigits:1})+' '+['B','KB','MB','GB','TB'][i]}
+function draw(){
+ if(mode==='crypto')renderCiphers()
+ let v=visible();show('listHead',items.length>0);show('empty',!['home','drive','download'].includes(mode)&&!v.length)
+ txt('amount',items.length+' '+(items.length===1?'item':'itens'));txt('all',v.every(x=>x.on)?'Desmarcar':'Selecionar tudo')
+ id('empty').innerHTML=icon(mode==='pack'?'folder':mode)+'<h3>'+(items.length?'Nenhum resultado':mode==='pack'?'Arraste pastas e arquivos aqui':'Arraste arquivos aqui')+'</h3><p>'+(items.length?'Experimente outra busca.':mode==='premiere'?'Adicione projetos .prproj ou carregue uma pasta. Processamento local.':mode==='crypto'?(decrypting?'AGE, DMAES, DMX, ZIP, 7Z, RAR':'Imagens, documentos, vídeos, ZIP, RAR e outros arquivos.'):mode==='pack'?'Carregue as subpastas de um diretório ou adicione itens individuais.':mode==='extract'?'ZIP, RAR, 7Z, TAR, GZ, ISO e outros formatos.':mode==='upscale'?'PNG, JPG e WebP':mode==='scan'?'Selecione arquivos ou pastas para verificar.':'Pacotes, imagens, áudio e vídeo.')+'</p>'
+ const grid=id('grid');grid.replaceChildren()
+ if(!items.length)clearPhotos()
+ if(mode==='upscale'&&items.length)selectPhoto(v.includes(activePhoto)?activePhoto:(v[0]||items[0]))
+ v.forEach((item,i)=>{
+ if(mode==='upscale'){grid.append(photoCard(item));return}
+ let b=document.createElement('button');b.className='card'+(item.on?' chosen':'');b.title=item.path;b.style.setProperty('--tone',['#d12a46','#ad2550','#e35b32','#a24284','#972538'][i%5])
+ b.innerHTML='<div class="cover"><span class="tick">'+(item.on?icon('check'):'')+'</span>'+icon(mode==='premiere'?'premiere':item.dir?'folder':item.multipart||archiveRE.test(item.name)?'pack':'file')+'</div><div class="meta"><div></div><small></small></div>'
+ b.querySelector('.meta div').textContent=item.name;b.querySelector('small').textContent=item.dir?'Pasta':bytes(item.size)+(mode==='crypto'?' · '+cryptoLabel(item):'');b.onclick=()=>{item.on=!item.on;draw()};grid.append(b)
+ })
+ summary()
+}
+const volumeUnits={KB:1000,MB:1000000,GB:1000000000,MiB:1048576,GiB:1073741824}
+function volumeLimit(){
+ if(id('output').hidden||id('parts').hidden||!id('split').checked||countEnabled())return 0
+ const raw=value('custom').trim().replace(',','.')
+ if(!/^\d+(?:\.\d{1,6})?$/.test(raw))return null
+ const [whole,fraction='']=raw.split('.')
+ const unit=BigInt(volumeUnits[value('volumeUnit')])
+ const size=Number(BigInt(whole)*unit+BigInt(fraction)*unit/10n**BigInt(fraction.length))
+ return size>=64000&&size<=1099511627776?size:null
+}
+for(const button of id('presets').children)button.onclick=()=>{
+ const [size,unit]=button.textContent.split(' ')
+ id('custom').value=size;id('volumeUnit').value=unit;summary()
+}
+function updateVolumes(){
+ const limit=volumeLimit()
+ if(limit===0)return
+ for(const button of id('presets').children){
+  const [size,unit]=button.textContent.split(' ')
+  button.setAttribute('aria-pressed',String(limit===Number(size)*volumeUnits[unit]))
+ }
+ id('custom').setAttribute('aria-invalid',String(limit===null))
+ if(limit===null){
+  txt('partTip',tr('Use um tamanho de 64 KB a 1.024 GiB.'))
+  id('go').disabled=true
+  txt('status',tr('Tamanho de parte inválido.'))
+ }else{
+  txt('partTip',limit.toLocaleString(prefs.lang)+' bytes · '+tr('Mantenha todas as partes juntas e abra a .001 para extrair.'))
+ }
+}
+let driveStatus=''
+function driveKind(){
+ let u
+ try{u=new URL(value('url').trim())}catch{return ''}
+ if(u.protocol!=='https:'||!['drive.google.com','drive.usercontent.google.com','docs.google.com'].includes(u.hostname))return ''
+ const parts=u.pathname.split('/')
+ const folder=parts.some(t=>['folders','folderview','embeddedfolderview'].includes(t))
+ const idx=parts.findIndex(t=>t==='folders'||t==='d')
+ const key=idx>=0?parts[idx+1]:u.searchParams.get('id')
+ return key&&/^[a-zA-Z0-9_-]{8,256}$/.test(key)?folder?'folder':'file':''
+}
+function driveUI(){
+ const active=mode==='drive',kind=active?driveKind():''
+ show('driveOptions',active&&kind!=='folder')
+ show('driveFolder',kind==='folder'||kind==='file'&&id('unzipDrive').checked)
+ document.querySelector('#driveFolder label').textContent=tr(kind==='file'?'Nome da pasta se for ZIP':'Nome da nova pasta')
+ if(!active)return
+ txt('driveHelp',tr(kind==='folder'?'As subpastas serão mantidas. Arquivos ZIP dentro da pasta permanecem intactos.':kind==='file'?'O arquivo será salvo com o nome original. Documentos, planilhas e apresentações do Google serão exportados para DOCX, XLSX e PPTX.':value('url').trim()?'Use um link público de arquivo ou pasta do Google Drive.':'Cole um link compartilhado. O tipo será identificado automaticamente.'))
+ return kind
+}
+function summary(){
+ if(isWorkspace(mode))return
+ if(busy)return
+ const kind=driveUI()
+ let n=mode==='download'?links().length:mode==='drive'?Number(!!kind):items.filter(x=>x.on).length
+ txt('count',mode==='download'?n+(n===1?' link':' links'):mode==='drive'?tr(kind==='folder'?'Pasta do Drive':kind==='file'?'Arquivo do Drive':'Importação direta'):n+(n===1?' selecionado':' selecionados'))
+ const needDest=!dest&&['download','drive'].includes(mode)
+ destinationUI()
+ txt('status',!n?'Aguardando seleção':needDest?'Escolha o destino para continuar.':!dest&&localMode()?'Salvar ao lado de cada original.':'Tudo pronto para começar.')
+ show('details',false);id('progress').style.width='0';id('go').disabled=needDest||!n;id('go').innerHTML=(mode==='upscale'&&value('scale')==='1'?tr('Melhorar imagens'):modes[mode][3])+icon('arrow')
+ updateVolumes();checkVolumes()
+ if(mode==='crypto')cryptoStatus()
+ inspectionStatus()
+}
+function updateDb(){install('update')}
+function run(){
+ if(isWorkspace(mode))return
+ if(busy){send({action:'cancel'});txt('status','Cancelando…');return}
+ if(addingTool||craftWork)return alert(tr('Instalando…'))
+ if(mode==='extract'&&(scanning||id('go').disabled))return
+ let inputs=mode==='download'?links():mode==='drive'?[value('url').trim()]:items.filter(x=>x.on).map(x=>x.path)
+ let password=!id('security').hidden&&id('secure').checked?value('password'):''
+ if(!id('security').hidden&&id('secure').checked&&(!password||password!==value('repeat')))return alert(tr('Digite e confirme a mesma senha.'))
+ const volumeBytes=volumeLimit()
+ if(volumeCount()===null){summary();id('partCount').focus();return}
+ if(volumeBytes===null){summary();id('custom').focus();return}
+ if(mode==='crypto'){summary();if(id('go').disabled)return;password=value('secret')}
+ if(mode==='extract')password=value('oldpass')
+ if(mode==='upscale'){beginPhotos();imageProgress(0,0,'Upscayl',inputs.length)}
+ if(mode==='scan'){scanRows=[];show('scanResults',false)}
+ busy=true;total=inputs.length;document.body.classList.add('busy');id('passPanel').disabled=id('settings').disabled=true;txt('go','Cancelar');txt('status','Iniciando…')
+ driveStatus=''
+ send({action:'run',unzipDrive:id('unzipDrive').checked,dest,inputs,cipher:cipherChoice,decrypt:decrypting,model:value('model'),scale:value('scale'),verify:id('verify').checked,height:value('height'),downloadFormat:value('downloadFormat'),fmt:mode==='upscale'?value('imageFmt'):value('fmt'),level:value('level'),volumeBytes,volumeCount:volumeCount(),password,oldpass:value('oldpass'),private:mode==='pack'&&id('private').checked,name:value('name')})
+ if(mode==='crypto')id('secret').value=id('confirmSecret').value=''
+}
+function receive(v){
+ if(v.mediaEvent){mediaState(v.mediaEvent);return}
+ if(v.items){
+  if(v.items.some(x=>x.mediaId))mediaAdd(v)
+  else if(['handbrake','player'].includes(mode)&&id('mediaStatus'))id('mediaStatus').textContent=ml('Selecione áudio ou vídeo compatível.','Select a supported audio or video file.','Selecciona un archivo de audio o vídeo compatible.')
+ }
+ if(v.dest&&mode==='handbrake'&&v.mode===mode){dest=v.dest;id('hbDest').textContent=dest;return}
+ if(Object.hasOwn(v,"startup")){startupResponse(v.startup);return}
+ if(v.lab){labReceive(v.lab);return}
+ if(v.vault){vaultReceive(v);return}
+ artMessage(v)
+ if(v.toolGroup){if(id('toolMessage'))id('toolMessage').textContent=tr('Instalando…')+' '+({pack:'Compactar',extract:'Extrair',crypto:'Criptografia',drive:'Drive',premiere:'Premiere Downgrader',probe:'Media Inspector',pdf:'PDF Tools',media:'FFmpeg',video:'Downloads',ai:'Upscayl',av:'ClamAV'})[v.toolGroup];return}
+ if(v.toolState||v.toolError){
+ addingTool=''
+ if(v.toolState){window.toolState=v.toolState;refreshLauncher()}
+ renderSettings()
+ if(v.toolError)alert(v.toolError)
+ else if(id('toolMessage'))id('toolMessage').textContent=tr('Ferramenta instalada.')
+ return
+ }
+ if(v.comparison){photoResult(v.comparison);return}
+ if(v.probe){if(!checking&&last&&prefs.feed===v.origin)report({...last,app:v.probe,previousCheck:last.at});return}
+ if(v.tick){if(prefs.interval&&Date.now()-(last?.at||0)>=prefs.interval*3600000)checkNow(true);else if(!checking&&!busy&&prefs.interval&&prefs.feed&&Date.now()-lastProbe>=300000){lastProbe=Date.now();send({action:'checkApp',feed:prefs.feed})}return}
+ if(v.appProgress){paintUpdate?.(v.appProgress);return}
+ if(v.appError){busy=false;paintUpdate?.({phase:v.phase||'error'});renderSettings();renderFeed();if(!['canceled','editors'].includes(v.phase))notify({kind:'app',category:'errors',fail:1,ok:0});return}
+ if(v.report)return report(v.report)
+ if(v.saveFailed)return alert(tr('Não foi possível salvar as preferências.'))
+ if(v.error)return alert(tr(v.error))
+ if(v.checking)txt('status','Verificando com ClamAV…')
+ if(v.volumePreview!==undefined){estimated(v);return}
+ if(v.dividing!==undefined&&busy){txt('status',tr('Dividindo em partes…')+' '+v.dividing+'% · '+currentName);return}
+ if(v.inspected!==undefined||v.extractionBlocked){acceptInspection(v);return}
+ if(v.checkingParts){txt('status',tr('Conferindo partes…'));return}
+ if(v.scanFiles){if(mode==='scan'&&!maintenance)scanRows.at(-1)?.children.push(...v.scanFiles);return}
+ if(v.hash&&mode==='scan'&&scanRows.length)scanRows.at(-1).hash=v.hash
+ if(v.hash){const row=document.createElement('div'),c=document.createElement('code'),b=document.createElement('button');row.textContent=v.file+' · SHA-256';c.textContent=v.hash;b.textContent='Consultar hash no VirusTotal ↗';b.onclick=()=>openService('report',v.hash);row.append(c,b);id('events').prepend(row)}
+ if(v.dest&&(!v.mode||v.mode===mode)){dest=v.dest;summary()}
+ if(v.items&&isWorkspace(mode)){
+  releasePhotos(v.items.map(x=>x.image).filter(Boolean))
+  if(lab&&!lab.waiting&&v.mode==='drop')labReceive({picked:v.items.map(x=>x.path)})
+  return
+ }
+ if(v.items&&!busy&&(mode===v.mode||v.mode==='drop')&&!['home','drive','download'].includes(mode)){
+ if(mode==='extract'){
+  releasePhotos(v.items.map(x=>x.image).filter(Boolean))
+  inspectSelection(v.items);return
+ }
+ let before=items.length
+ for(let x of v.items){
+ if(mode==='premiere'&&!/\.prproj$/i.test(x.name))continue
+ if(x.dir&&!['pack','scan'].includes(mode)||mode==='upscale'&&!/\.(png|jpe?g|webp)$/i.test(x.name))continue
+ if(!items.some(y=>y.path===x.path))items.push({...x,on:true})
+ }
+ if(before===items.length)alert(tr('Nenhum item novo compatível encontrado.'))
+ id('settings').scrollTop=0;id('search').value='';draw()
+ }
+ if(v.items)releasePhotos(v.items.map(x=>x.image).filter(n=>n&&!shownPhotos.has(n)))
+ if(v.percent!==undefined&&busy){txt("status",(current+1)+" de "+total+" · "+v.percent+"% · "+currentName);id("progress").style.width=(100*current+v.percent)/total+"%"} if(v.index!==undefined){current=v.index;currentName=v.label;txt('status',(v.index+1)+' de '+total+' · '+v.label);id('progress').style.width=(100*v.index/total)+'%'}
+ if(busy&&!maintenance&&mode==='upscale'&&(v.index!==undefined||v.percent!==undefined))imageProgress(v.percent||0,current,currentName,total)
+ if(busy&&!maintenance&&mode==='scan'){
+  if(v.index!==undefined)scanRows.push({label:v.label,children:[]})
+  if(v.result&&scanRows.length)Object.assign(scanRows.at(-1),{result:v.result,ok:v.ok})
+ }
+ if(v.driveItem!==undefined){driveStatus=(v.completed+1)+' · '+(v.driveItem||tr('Google Drive'));txt('status',driveStatus);return}
+ if(v.bytes)txt('status',bytes(v.bytes)+' · '+driveStatus)
+ if(v.result){let row=document.createElement('div');row.className=v.ok?'good':'';let b=document.createElement('b');b.textContent=v.ok?'Concluído · ':'Erro · ';row.append(b,document.createTextNode(v.result));id('events').prepend(row)}
+ if(v.done){
+ if(!maintenance&&mode==='scan')show('scanResults',scanRows.length>0)
+ if(!maintenance&&mode==='upscale'){
+  if(!v.stop&&!v.fail)imageProgress(100,total-1,tr('Concluído'),total)
+  else show('upMeter',false)
+ }
+ if(mode==='pack')estimateKey=''
+ busy=false;document.body.classList.remove('busy');id('passPanel').disabled=id('settings').disabled=false;summary();txt('status',(v.stop?'Cancelado · ':'')+v.success+' concluído(s) · '+v.fail+' erro(s)');id('progress').style.width=(v.stop?100*v.success/total:100)+'%'
+ finished(v)
+ show('details',true)
+ for(let x of ['password','repeat','oldpass'])id(x).value=''
+ }
+}
+let scanRows=[]
+function showScan(){
+ const dialog=id('scanReport')
+ dialog.innerHTML=topPanel('Resultados da verificação','scan')+'<div class="extraBody"><p>'+tr('Consulta opcional. Apenas o SHA-256 é enviado ao VirusTotal. Pode não haver relatório disponível.')+'</p></div>'
+ const body=dialog.lastElementChild
+ function row(label,hash,description,ok,parent=body){
+  const card=document.createElement('article')
+  const name=document.createElement('strong');name.textContent=label;card.append(name)
+  if(description){const p=document.createElement('p');p.textContent=tr(description);p.className=ok?'good':'warn';card.append(p)}
+  if(hash){
+   const b=document.createElement('button');b.textContent=tr('Consultar hash no VirusTotal ↗');b.onclick=()=>openService('report',hash)
+   const code=document.createElement('code');code.textContent=hash;card.append(code,b)
+  }
+  parent.append(card)
+ }
+ for(const rec of scanRows){
+  row(rec.label,rec.hash,rec.result||'Cancelado',rec.ok)
+  if(rec.children.length){
+   const list=document.createElement('details'),head=document.createElement('summary')
+   head.textContent=rec.children.length+' '+tr(rec.children.length===1?'item':'itens')+' · SHA-256'
+   list.append(head);body.append(list)
+   list.ontoggle=()=>{
+    if(!list.open||list.children.length>1)return
+    for(const entry of rec.children)row(entry.file,entry.hash,entry.hash?'':'SHA-256 indisponível',false,list)
+   }
+  }
+ }
+ dialog.showModal();dialog.scrollTop=0
+}
+const links=()=>Array.from(new Set(value('urls').split(/\r?\n/).map(x=>x.trim()).filter(Boolean)))
+function openService(site,hash=''){send({action:'external',site,hash})}
+/*I18N*/
+/*SETTINGS_SCRIPT*/
+/*PREVIEW_SCRIPT*/
+/*NOTIFICATION_SCRIPT*/
+/*EXTRAS_SCRIPT*/
+/*UPDATE_VIEW*/
+/*MEDIA_SCRIPT*/
+/*VAULT_SCRIPT*/
+/*LAUNCHER_SCRIPT*/
+/*CRYPTO*/
+/*VOLUMES*/
+/*MULTIPART*/
+function openActivity(){id('log').showModal()}
+bindDialogs()
+for(const k of ['gear','bell'])id(k).insertAdjacentHTML('afterbegin',icon(k))
+if(last?.app?.version===window.appVersion||window.justUpdated){notes=notes.filter(n=>n.action!=='app');if(last?.app)last.app.available=false;save()}
+appearance();tab('home');renderFeed();localize()
+if(window.justUpdated)notify({kind:'app',category:'updates',updated:window.appVersion,ok:1,fail:0})
+observer.observe(document.body,{subtree:true,childList:true,characterData:true})
+schedule(true)
+
+</script></html>
+
+

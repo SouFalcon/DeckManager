@@ -1,0 +1,17 @@
+DeckManager
+Copyright 2026 SouFalcon and DeckManager contributors.
+SPDX-License-Identifier: GPL-3.0-or-later
+
+This program is free software. You can redistribute it and/or modify it under the terms of
+the GNU General Public License as published by the Free Software Foundation, either
+version 3 of the License, or (at your option) any later version.
+It comes WITHOUT ANY WARRANTY, including merchantability or fitness for a particular purpose.
+See LICENSE for the complete terms.
+Source and build instructions: https://github.com/SouFalcon/DeckManager
+
+Third-party components retain their own licenses. Product names and logos belong to
+their respective owners. These independent projects do not endorse DeckManager.
+HandBrakeCLI is an optional separate GPLv2 program downloaded from HandBrake.
+Source: https://github.com/HandBrake/HandBrake/tree/1.11.2
+VLC, YouTube and Spotify are optional external applications or sites.
+For other components consult THIRD_PARTY.md and their individual license notices.
