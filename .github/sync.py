@@ -21,7 +21,10 @@ def number(version):
 
 
 def download(name, dest, limit):
-    subprocess.run(['curl', '-q', '-fsS', '--proto', '=https', '--retry', '2',
+    subprocess.run(['curl', '-q', '-fsSL', '--max-redirs', '4', '--proto-redir', '=https',
+                    '--user-agent', 'DeckManager-ReleaseSync/1.0 (+https://github.com/SouFalcon/DeckManager)',
+                    '--write-out', 'HTTP %{response_code} %{content_type} bytes=%{size_download} redirects=%{num_redirects}\n',
+                    '--proto', '=https', '--retry', '2',
                     '--max-time', '600', '--max-filesize', str(limit),
                     '-H', 'Cache-Control: no-cache', '-o', dest, SITE + name], check=True)
 
