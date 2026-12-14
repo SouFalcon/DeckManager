@@ -1,6 +1,6 @@
 [package]
 name="deckmanager"
-version="1.4.23"
+version="1.4.24"
 license="GPL-3.0-or-later"
 repository="https://github.com/SouFalcon/DeckManager"
 default-run="deckmanager"
