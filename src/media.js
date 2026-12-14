@@ -55,7 +55,7 @@ function mediaState(state){
   if(!hbBatch.cancelled&&hbBatch.done<mediaQueue.length){runNextHB();return}
   state.output=ml('Vídeos convertidos','Encoded videos','Vídeos convertidos')+' · '+hbBatch.done+' / '+mediaQueue.length+' · '+state.output
  }
- if(['install','encode'].includes(state.op)||mediaBusy&&state.error&&!state.op){
+ if(state.op==='encode'||mediaBusy&&state.error&&!state.op){
   hbBatch=null;mediaBusy=busy=false
   for(const el of document.querySelectorAll('#toolWork button,#toolOptions button,#toolOptions select,#hbSettings select,#hbSettings input'))el.disabled=false
   show('hbCancel',false);show('hbBar',!!state.output&&!state.error)
@@ -63,7 +63,7 @@ function mediaState(state){
   drawTracks()
  }
  if(id('hbRun')){
-  show('hbRun',!!state.cli);show('hbAll',!!state.cli);show('hbInstall',!state.cli);show('hbGUI',!!state.gui)
+  show('hbRun',!!state.cli);show('hbAll',!!state.cli)
  }
  if(id('vlcRun')){show('vlcRun',!!state.vlc);id('vlcRun').disabled=!mediaQueue[track]?.mediaId||mediaBusy;show('vlcGet',!state.vlc)}
  if(state.op!=='state')id('mediaStatus').textContent=state.error||state.output||ml('Pronto','Ready','Listo')
@@ -74,10 +74,10 @@ function runNextHB(){
  id('mediaStatus').textContent=ml('Convertendo','Encoding','Convirtiendo')+' · '+(track+1)+' / '+mediaQueue.length
  mediaCmd('encode',hbBatch.request)
 }
-function hbTask(op,all=false){
+function hbTask(all=false){
  if(mediaBusy)return
  const custom=!id('hbCustom').hidden,hb=hbValues()
- if(op==='encode'&&custom&&hb.control==='bitrate'){
+ if(custom&&hb.control==='bitrate'){
   const kb=document.querySelector('[data-hb=kbps]')
   if(!kb.checkValidity()){id('hbNav').firstChild.click();kb.reportValidity();return}
  }
@@ -85,9 +85,9 @@ function hbTask(op,all=false){
  mediaBusy=busy=true
  for(const el of document.querySelectorAll('#toolWork button,#toolOptions button,#toolOptions select,#hbSettings select,#hbSettings input'))el.disabled=el.id!=='hbCancel'
  show('hbCancel',true)
- id('mediaStatus').textContent=op==='encode'?ml('Convertendo…','Encoding…','Convirtiendo…'):ml('Baixando e verificando…','Downloading and verifying…','Descargando y verificando…')
+ id('mediaStatus').textContent=ml('Convertendo…','Encoding…','Convirtiendo…')
  const request={preset:custom?'custom':value('hbPreset'),hb,dest}
- if(all){hbBatch={done:0,request};runNextHB()}else mediaCmd(op,request)
+ if(all){hbBatch={done:0,request};runNextHB()}else mediaCmd('encode',request)
 }
 function openMedia(k){
  const play=k==='player',work=id('toolWork'),opts=id('toolOptions')
@@ -103,9 +103,8 @@ function openMedia(k){
    '<div id="hbSummary"></div><div id="hbBar" hidden><progress id="hbProgress" max="100"></progress><output id="hbPercent"></output></div>'+
    '<button id="hbDest"></button><button id="hbRun" data-track class="primary" hidden>'+ml('Converter vídeo selecionado','Encode selected video','Convertir vídeo seleccionado')+'</button>'+
    '<button id="hbAll" data-track hidden>'+ml('Converter toda a fila','Encode entire queue','Convertir toda la cola')+'</button>'+
-   '<button id="hbInstall" hidden class="primary">'+ml('Baixar','Download','Descargar')+' HandBrakeCLI · 26 MB</button><button id="hbCancel" hidden>'+tr('Cancelar')+'</button>'+
-   '<button id="hbGUI" data-track hidden>'+ml('Abrir no HandBrake','Open in HandBrake','Abrir en HandBrake')+' ↗</button>'+
-   '<p>'+ml('Integração independente. O componente opcional vem do projeto oficial. O original é preservado.','Independent integration. Optional component from the official project. Originals are preserved.','Integración independiente. Componente opcional del proyecto oficial. Se conserva el original.')+'</p>'+
+   '<button id="hbCancel" hidden>'+tr('Cancelar')+'</button>'+
+   '<p>'+ml('Motor HandBrake integrado. A conversão é local e preserva os originais.','Built-in HandBrake engine. Encoding runs locally and preserves originals.','Motor HandBrake integrado. La conversión es local y conserva los originales.')+'</p>'+
    '<div class="labOps"><button id="hbSite">HandBrake ↗</button><button id="hbSource">GPLv2 · GitHub ↗</button></div>'
   hbControls(work)
   id('hbDest').textContent=dest||tr('Pasta de origem')
@@ -113,11 +112,9 @@ function openMedia(k){
   const reset=document.createElement('button');reset.id='hbOriginal';reset.textContent=ml('Usar pasta de origem','Use source folder','Usar carpeta de origen')
   reset.onclick=()=>{dest='';id('hbDest').textContent=tr('Pasta de origem')}
   id('hbDest').after(reset)
-  id('hbRun').onclick=()=>hbTask('encode')
-  id('hbAll').onclick=()=>hbTask('encode',true)
-  id('hbInstall').onclick=()=>hbTask('install')
+  id('hbRun').onclick=()=>hbTask()
+  id('hbAll').onclick=()=>hbTask(true)
   id('hbCancel').onclick=()=>{if(hbBatch)hbBatch.cancelled=true;send({action:'cancel'})}
-  id('hbGUI').onclick=()=>mediaCmd('gui')
   id('hbSite').onclick=()=>openService('handbrake')
   id('hbSource').onclick=()=>openService('hbsource')
  }

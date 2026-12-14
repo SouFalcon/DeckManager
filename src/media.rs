@@ -100,51 +100,10 @@ pub fn serve(req: wry::http::Request<Vec<u8>>, res: wry::RequestAsyncResponder) 
     });
 }
 
-const ZIP_SHA: &str = "80bfe8d5f5d11cc3ef76b834add3ed4e82dee6523ffeb435c283f88b1a21f09d";
 const EXE_SHA: &str = "9664c09dd5c5b5a52fd6e2849366b3c86c221b4f63bd8eacec73a3c95bb647ec";
 const CLI: &str = "HandBrakeCLI.exe";
 fn component() -> R<PathBuf> {
     Ok(studio::root()?.join("engines/handbrake/1.11.2"))
-}
-fn unpack(archive: &Path, dest: &Path) -> R<()> {
-    if tools::digest(archive)? != ZIP_SHA {
-        return Err("SHA-256 inválido".into());
-    }
-    let mut zip = zip::ZipArchive::new(fs::File::open(archive)?)?;
-    fs::create_dir(dest)?;
-    for item in [
-        CLI,
-        "doc/LICENSE",
-        "doc/COPYING",
-        "doc/AUTHORS.markdown",
-        "doc/README.markdown",
-    ] {
-        let mut f = zip.by_name(item)?;
-        std::io::copy(
-            &mut f,
-            &mut fs::File::create_new(dest.join(Path::new(item).file_name().unwrap()))?,
-        )?;
-    }
-    if tools::digest(&dest.join(CLI))? != EXE_SHA {
-        return Err("SHA-256 inválido".into());
-    }
-    Ok(())
-}
-fn install() -> R<()> {
-    let dest = component()?;
-    let parent = dest.parent().unwrap();
-    fs::create_dir_all(parent)?;
-    if linked(parent) || dest.exists() {
-        return Err("Confira a pasta do HandBrakeCLI.".into());
-    }
-    let tmp = stage(parent)?;
-    let archive = tmp.0.join("cli.zip");
-    wait(updates::curl().args(["--max-time","300","--max-filesize","30000000","-o"]).arg(&archive)
-        .arg("https://github.com/HandBrake/HandBrake/releases/download/1.11.2/HandBrakeCLI-1.11.2-win-x86_64.zip").spawn()?)?;
-    let next = tmp.0.join("component");
-    unpack(&archive, &next)?;
-    fs::rename(next, dest)?;
-    Ok(())
 }
 fn encode(exe: &Path, path: &Path, request:&V, out: &Path, progress:Option<&Proxy>) -> R<PathBuf> {
     let (ext,args)=handbrake::options(request)?;
@@ -221,7 +180,6 @@ fn encode(exe: &Path, path: &Path, request:&V, out: &Path, progress:Option<&Prox
 fn launch(app: &str, path: &Path) -> R<()> {
     let exe = match app {
         "vlc" => r"C:\Program Files\VideoLAN\VLC\vlc.exe",
-        "gui" => r"C:\Program Files\HandBrake\HandBrake.exe",
         _ => return Err("Player".into()),
     };
     Command::new(exe).arg(path).spawn()?;
@@ -293,7 +251,6 @@ pub fn handle(v: &V, p: &Proxy) -> R<()> {
     }
     let task = || -> R<String> {
         match op {
-            "install" => install()?,
             "state" => {}
             _ => {
                 let file = lookup(id).ok_or("Selecione um arquivo.")?;
@@ -312,7 +269,7 @@ pub fn handle(v: &V, p: &Proxy) -> R<()> {
         }
         Ok(String::new())
     };
-    let owns = matches!(op, "install" | "encode");
+    let owns = op=="encode";
     if owns {
         if BUSY.swap(true, SeqCst) {
             send(p, json!({"mediaEvent":{"error":"Ocupado"}}));
@@ -327,7 +284,6 @@ pub fn handle(v: &V, p: &Proxy) -> R<()> {
     send(
         p,
         json!({"mediaEvent":{"op":op,"cli":component()?.join(CLI).is_file(),
-        "gui":Path::new(r"C:\Program Files\HandBrake\HandBrake.exe").is_file(),
         "vlc":Path::new(r"C:\Program Files\VideoLAN\VLC\vlc.exe").is_file(),
         "output":result.as_ref().ok().cloned(),"error":result.err().map(|e|e.to_string())}}),
     );
@@ -363,11 +319,17 @@ mod tests {
         Ok(())
     }
     #[test]
-    #[ignore = "Uses a local copy of the official CLI archive"]
+    #[ignore = "Uses the integrated installer component"]
     fn handbrake() -> R<()> {
         let tmp = stage(&std::env::temp_dir())?;
-        let dir = tmp.0.join("hb");
-        unpack(Path::new("target/handbrake-test.zip"), &dir)?;
+        let dir = tmp.0.join("engines/handbrake/1.11.2");
+        fs::create_dir_all(&dir)?;
+        let setup=PathBuf::from(format!("public/DeckManager-{}-Setup.exe",env!("CARGO_PKG_VERSION"))).canonicalize()?;
+        fs::write(tmp.0.join("engines/source.txt"),setup.to_str().unwrap())?;
+        fs::write(tmp.0.join("engines/tools.json"),br#"["handbrake"]"#)?;
+        fs::write(dir.join(CLI),b"previous installation")?;
+        modules::activate(&tmp.0,&stage(&tmp.0)?.0,"handbrake",|_,_|{})?;
+        assert_eq!(modules::cost(&tmp.0,&["handbrake".into()]),0);
         let src = Path::new(&std::env::var("DM_TEST_MEDIA")?).canonicalize()?;
         let out = encode(&dir.join(CLI), &src, &json!({"preset":"Fast 720p30"}), &tmp.0,None)?;
         assert_eq!(&fs::read(out)?[4..8], b"ftyp");

@@ -4,7 +4,7 @@ O código próprio do DeckManager usa GPL-3.0-or-later. Cada componente independ
 
 | Projeto | Uso e origem |
 | --- | --- |
-| [HandBrake](https://github.com/HandBrake/HandBrake/tree/1.11.2) | O aplicativo chama o executável oficial em um processo separado. O download opcional do HandBrakeCLI 1.11.2 para Windows x64 vem diretamente do projeto, com verificação de SHA-256. [Licença GPLv2 e exceções](https://github.com/HandBrake/HandBrake/blob/1.11.2/LICENSE). |
+| [HandBrake](https://github.com/HandBrake/HandBrake/tree/1.11.2) | O componente opcional inclui o HandBrakeCLI oficial 1.11.2 para Windows x64, executado localmente, com verificação de SHA-256. O código-fonte oficial, os créditos e as licenças acompanham o executável em engines/handbrake/1.11.2/. [Licença GPLv2 e exceções](https://github.com/HandBrake/HandBrake/blob/1.11.2/LICENSE). |
 | [VLC](https://www.videolan.org/vlc/) | Player externo opcional instalado pelo usuário. |
 | [ArtCraft](https://getartcraft.com/) | Editores independentes. As marcas e ícones originais pertencem aos respectivos autores. Os editores são obtidos das versões oficiais. |
 | [7-Zip](https://www.7-zip.org/license.txt) | Compactação e extração. Consulte a restrição do unRAR. |

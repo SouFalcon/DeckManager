@@ -17,19 +17,39 @@ def files():
         if p.is_file() and not any(part.startswith(('clamav-backup-', '.deckmanager-', 'tmp.')) for part in p.parts) and p.name!='freshclam.dat':
             if not p.resolve().is_relative_to(Path.cwd().resolve()):raise ValueError(p)
             yield p
+def handbrake():
+    # Upstream archives are inputs to packaging only. No runtime downloader.
+    archive=Path('target/handbrake-test.zip')
+    source=Path('target/HandBrake-1.11.2-source.tar.bz2')
+    for path,sha in [(archive,'80bfe8d5f5d11cc3ef76b834add3ed4e82dee6523ffeb435c283f88b1a21f09d'),(source,'12b046350f2422dc28783ff94229aff4ba5fe5e683431e057355d36163b2593a')]:
+        with path.open('rb') as f:
+            if hashlib.file_digest(f,'sha256').hexdigest()!=sha:
+                raise ValueError(f'HandBrake checksum mismatch: {path}')
+    out=Path('target/hb-component')
+    out.mkdir(exist_ok=True)
+    inputs=[source]
+    with zipfile.ZipFile(archive) as z:
+        for entry in ['HandBrakeCLI.exe','doc/LICENSE','doc/COPYING','doc/AUTHORS.markdown','doc/README.markdown','doc/NEWS.markdown','doc/THANKS.markdown']:
+            dest=out/Path(entry).name
+            dest.write_bytes(z.read(entry))
+            inputs.append(dest)
+    return inputs
+
 def prepare():
     index={}
     component_files={}
     offset=8*1024*1024
-    for name in ['media','video','ai','av','pdf','probe','premiere','pack','extract','crypto','drive']:
+    for name in ['media','video','ai','av','pdf','probe','premiere','pack','extract','crypto','drive','handbrake']:
         path=Path(f'target/{name}.dmzip')
         sources=[p for p in files() if group(p)==name]
         content=hashlib.sha256()
+        if name=='handbrake':sources=handbrake()
         if name=='premiere':sources=[Path('target/release/premiere-engine.exe')]
         if name in ['pack','extract','crypto','drive']:sources=[Path('src/art/'+name+'.webp'),Path('src/profiles/'+name+'.json')]
         with zipfile.ZipFile(path,'w',zipfile.ZIP_DEFLATED,compresslevel=5) as z:
             for p in sources:
                 arc=p.as_posix()
+                if name=='handbrake':arc=f'engines/handbrake/1.11.2/{p.name}'
                 if name=='premiere':arc='engines/premiere/current/premiere-engine.exe'
                 if name in ['pack','extract','crypto','drive']:arc=f'engines/tools/{p.name}'
                 # Stable identity across rebuilds, independent of timestamps and ZIP metadata.

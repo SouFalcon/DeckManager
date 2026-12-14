@@ -33,11 +33,12 @@ pub fn premiere_binary(root: &Path) -> PathBuf {
         .join("current")
         .join("premiere-engine.exe")
 }
-const GROUPS: [&str; 11] = [
-    "media", "video", "ai", "av", "pdf", "probe", "premiere", "pack", "extract", "crypto", "drive",
+const GROUPS: [&str; 12] = [
+    "media", "video", "ai", "av", "pdf", "probe", "premiere", "pack", "extract", "crypto", "drive", "handbrake",
 ];
 pub(crate) fn needs(k: &str) -> &'static [&'static str] {
     match k {
+        "handbrake" => &["handbrake"],
         "convert" => &["media"],
         "inspector" => &["probe"],
         "premiere" => &["premiere"],
@@ -61,6 +62,7 @@ fn present(path: &Path, group: &str) -> bool {
             "qpdf/libwinpthread-1.dll",
             "qpdf/libstdc++-6.dll",
         ],
+        "handbrake" => &["handbrake/1.11.2/HandBrakeCLI.exe","handbrake/1.11.2/COPYING","handbrake/1.11.2/HandBrake-1.11.2-source.tar.bz2"],
         "media" => &["runtime/ffmpeg.exe"],
         "probe" => &["runtime/ffprobe.exe"],
         "premiere" => return premiere_binary(path).is_file(),

@@ -245,5 +245,15 @@
   "drive": [
     "engines/tools/drive.webp",
     "engines/tools/drive.json"
+  ],
+  "handbrake": [
+    "engines/handbrake/1.11.2/HandBrake-1.11.2-source.tar.bz2",
+    "engines/handbrake/1.11.2/HandBrakeCLI.exe",
+    "engines/handbrake/1.11.2/LICENSE",
+    "engines/handbrake/1.11.2/COPYING",
+    "engines/handbrake/1.11.2/AUTHORS.markdown",
+    "engines/handbrake/1.11.2/README.markdown",
+    "engines/handbrake/1.11.2/NEWS.markdown",
+    "engines/handbrake/1.11.2/THANKS.markdown"
   ]
 }

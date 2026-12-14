@@ -73,18 +73,6 @@ pub fn remove(root: &Path, stage: &Path, key: &str) -> R<()> {
                 .ok_or("Registro inválido")?
                 .remove(group);
         }
-        if key == "handbrake" {
-            let dir = root.join("engines/handbrake/1.11.2");
-            for file in [
-                "HandBrakeCLI.exe",
-                "LICENSE",
-                "COPYING",
-                "AUTHORS.markdown",
-                "README.markdown",
-            ] {
-                targets.push(dir.join(file))
-            }
-        }
         records.push((record, serde_json::to_vec(&versions)?));
         records.push((tools, serde_json::to_vec(&keys)?));
         targets.extend(records.iter().map(|(p, _)| p.clone()));
@@ -148,8 +136,8 @@ mod tests {
         add("convert")?;
         add("handbrake")?;
         let cli = e.join("handbrake/1.11.2");
-        fs::create_dir_all(&cli)?;
-        fs::write(cli.join("HandBrakeCLI.exe"), b"test")?;
+        assert!(cli.join("HandBrakeCLI.exe").is_file());
+        assert_eq!(modules::state(root)["tools"]["handbrake"]["active"],true);
         delete("handbrake")?;
         assert!(!cli.join("HandBrakeCLI.exe").exists());
         delete("player")?;

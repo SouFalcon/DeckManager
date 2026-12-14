@@ -293,7 +293,7 @@ function receive(v){
  if(v.lab){labReceive(v.lab);return}
  if(v.vault){vaultReceive(v);return}
  artMessage(v)
- if(v.toolGroup){if(id('toolMessage'))id('toolMessage').textContent=tr('Instalando…')+' '+({pack:'Compactar',extract:'Extrair',crypto:'Criptografia',drive:'Drive',premiere:'Premiere Downgrader',probe:'Media Inspector',pdf:'PDF Tools',media:'FFmpeg',video:'Downloads',ai:'Upscayl',av:'ClamAV'})[v.toolGroup];return}
+ if(v.toolGroup){if(id('toolMessage'))id('toolMessage').textContent=tr('Instalando…')+' '+({pack:'Compactar',extract:'Extrair',crypto:'Criptografia',drive:'Drive',premiere:'Premiere Downgrader',handbrake:'HandBrake',probe:'Media Inspector',pdf:'PDF Tools',media:'FFmpeg',video:'Downloads',ai:'Upscayl',av:'ClamAV'})[v.toolGroup];return}
  if(v.toolState||v.toolError){
  addingTool=removingTool=''
  if(v.toolState){window.toolState=v.toolState;if(v.removed)finishRemoval(v.removed);else refreshFeatured();refreshLauncher()}

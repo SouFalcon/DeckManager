@@ -184,7 +184,7 @@
   for(let n=0;n<300&&v.currentTime<=0&&!v.error;n++)await new Promise(r=>setTimeout(r,100))
   if(v.currentTime<=0||!v.src.includes('googlevideo.com'))throw Error('Online '+v.error?.message+' '+id('mediaStatus').textContent)
  }
- tab('handbrake');fit();check(!!id('hbRun')&&id('hbPreset').options.length===24)
+ tab('handbrake');fit();check(!id('hbInstall')&&!id('hbGUI')&&!!id('hbRun')&&id('hbPreset').options.length===24)
  id('hbModes').lastChild.click();check(!id('hbCustom').hidden)
  const hbPick=(key,v)=>{const el=document.querySelector('[data-hb="'+key+'"]');el.value=v;el.dispatchEvent(new Event('input',{bubbles:true}))}
  hbPick('format','webm');check(hbValues().video==='VP9'&&hbValues().codec==='opus')

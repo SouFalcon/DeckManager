@@ -14,16 +14,18 @@ Use Python 3.11 or later and NSIS 3 with Unicode support. To generate an unsigne
 
 ```powershell
 cargo build --release --locked --bin premiere-engine
+curl.exe -fL https://github.com/HandBrake/HandBrake/releases/download/1.11.2/HandBrakeCLI-1.11.2-win-x86_64.zip -o target/handbrake-test.zip
+curl.exe -fL https://github.com/HandBrake/HandBrake/releases/download/1.11.2/HandBrake-1.11.2-source.tar.bz2 -o target/HandBrake-1.11.2-source.tar.bz2
 python release-tools/modules.py
 cargo build --release --locked
 Copy-Item target/release/deckmanager.exe DeckManager.exe
 New-Item -ItemType Directory -Force public
-makensis.exe /INPUTCHARSET UTF8 /DVERSION=1.4.17 release-tools/setup.nsi
-python release-tools/package.py DeckManager-1.4.17-Setup.exe
+makensis.exe /INPUTCHARSET UTF8 /DVERSION=1.4.23 release-tools/setup.nsi
+python release-tools/package.py DeckManager-1.4.23-Setup.exe
 ```
 
 This developer package cannot be deployed as a signed automatic update. The included publisher.pub is a public verification key. No private signing credentials are required to compile. Forks should set their own update origin and public key before distributing signed releases. The desktop feed is set by DECKMANAGER_FEED at build time. The component origin is defined in src/modules.rs.
 
 ## Testing
 
-Run `cargo test --release --locked --bin deckmanager media::tests::ranges` for the local streaming test. Integration tests require the corresponding optional engines or local fixtures. The ignored HandBrake test expects the unmodified official archive at target/handbrake-test.zip and an absolute DM_TEST_MEDIA file path. Do not use personal files in test reports.
+Run `cargo test --release --locked --bin deckmanager media::tests::ranges` for the local streaming test. Integration tests require the corresponding optional engines or local fixtures. The ignored HandBrake test expects the packaged installer at public/DeckManager-1.4.23-Setup.exe and an absolute DM_TEST_MEDIA file path. Do not use personal files in test reports.

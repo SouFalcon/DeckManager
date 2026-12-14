@@ -16,7 +16,7 @@ Open source · Rust · Windows x64 · Português, English, Español
 | Criar um ZIP separado por pasta ou dividir um pacote | Compactar e Extrair |
 | Converter arquivos ou conferir codecs e resolução | Converter e Media Inspector |
 | Reproduzir vídeos e músicas locais em fila | Player com controles nativos e atalho para VLC |
-| Gerar um MP4 mantendo o original | HandBrakeCLI opcional, executado separadamente |
+| Converter vídeos para MP4, MKV ou WebM | HandBrake com motor integrado ao componente opcional desde a 1.4.23 |
 | Ampliar uma foto ou comparar o resultado em 1× | Upscayl |
 | Trabalhar com PDFs ou cópias de projetos do Premiere | PDF Tools e Premiere Downgrader |
 | Proteger arquivos e gerenciar credenciais | Criptografia, gerador de senhas e cofre local |
