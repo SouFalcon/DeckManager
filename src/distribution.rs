@@ -98,6 +98,11 @@ fn release_file(url: &Url, ver: &Version) -> R<Url> {
 }
 fn fetch(feed: &str) -> R<(Version, String, Url)> {
     let url = manifest(feed)?;
+    let mut request = url.clone();
+    if url.as_str() == format!("{GITHUB}latest.json") {
+        let minute = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH)?.as_secs() / 60;
+        request.query_pairs_mut().append_pair("check", &minute.to_string());
+    }
     let output = updates::curl()
         .args([
             "--max-time",
@@ -107,7 +112,7 @@ fn fetch(feed: &str) -> R<(Version, String, Url)> {
             "-H",
             "Cache-Control: no-cache",
         ])
-        .arg(url.as_str())
+        .arg(request.as_str())
         .stdout(Stdio::piped())
         .output()?;
     if !output.status.success() {

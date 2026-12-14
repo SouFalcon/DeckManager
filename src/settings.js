@@ -117,7 +117,7 @@ function renderSettings(){
  html+='</div>'
  }else{
  html+='<div class="box">'+picker('interval','Buscar atualizações','Bases e motor. O app consulta novas versões a cada 5 minutos, exceto no modo manual.',[[0,'Manualmente'],[1,'A cada hora'],[6,'A cada 6 horas'],[24,'Diariamente']])+
- setting('DeckManager · '+window.appVersion,tr(!prefs.feed?'Hospedagem não configurada':last?.app?.status==='failed'?'Não foi possível consultar a hospedagem.':'Atualizações assinadas'),updateButton('app'))+
+ setting('DeckManager · '+window.appVersion,tr(!prefs.feed?'Hospedagem não configurada':last?.app?.status==='failed'?'Não foi possível consultar a hospedagem.':'Atualizações assinadas')+(prefs.feed&&last?.appCheckedAt?' · '+new Date(last.appCheckedAt).toLocaleString(prefs.lang):''),updateButton('app'))+
  setting('ClamAV + FreshClam',last?.local?'ClamAV '+last.local+' · FreshClam '+(last.fresh||'—'):'—',updateButton('upgrade'))+
  setting('Bases de ameaças',last?.db?'Daily '+last.db[1]+' · Main '+last.db[0]+' · Bytecode '+last.db[2]:'—',updateButton('update'))+'</div>'
  html+='<div class="setting"><div><strong>'+tr(checking?'Consultando…':!last?.online?'Consulta pendente':(toolActive('scan')&&(!last.latest||!last.definitions))||last.app?.status==='failed'?'Consulta incompleta':last.refresh||last.upgrade||last.app?.available?'Atualização disponível':'Tudo atualizado')+'</strong><p>'+(last?.at?new Date(last.at).toLocaleString(prefs.lang):'')+'</p></div><button class="primary" onclick="checkNow(true)" '+(checking||busy?'disabled':'')+'>'+icon('update')+tr('Verificar agora')+'</button></div><p>'+tr('O FreshClam atualiza as bases. O pacote para Windows atualiza os dois programas. A instalação só começa ao clicar em Atualizar.')+'</p>'
@@ -151,10 +151,21 @@ function schedule(instant){
  if(prefs.interval){timer=setInterval(()=>checkNow(true),prefs.interval*3600000);if(instant)checkNow(true)}
  else if(!last)checkNow(false)
 }
-function report(v){
+function pollUpdates(){
+ if(!prefs.interval||checking||window.smoke)return
+ const now=Date.now(),elapsed=now-(last?.at||0)
+ if(!busy&&(elapsed<0||elapsed>=prefs.interval*3600000)){checkNow(true);return}
+ const delay=last?.app?.status==='failed'?60000:300000
+ if(prefs.feed&&(now<lastProbe||now-lastProbe>=delay)){
+  lastProbe=now
+  send({action:'checkApp',feed:prefs.feed})
+ }
+}
+function report(v,appOnly=false){
  checking=false
- last={...v,at:v.previousCheck||Date.now()};lastProbe=Date.now()
- for(const k of ['update','upgrade','app']){
+ lastProbe=Date.now()
+ last={...v,at:appOnly?(last?.at||0):lastProbe,appCheckedAt:['ok','failed'].includes(v.app?.status)?lastProbe:0}
+ for(const k of appOnly?['app']:['update','upgrade','app']){
  let key=k==='app'?v.app?.version:k==='update'?v.definitions?.join('.'):v.latest
  if(key)notes=notes.filter(x=>x.action!==k||(available(k)&&x.key===key))
  if(key&&available(k)&&!notes.some(x=>x.action===k&&x.key===key))notify({category:'updates',kind:k,action:k,key})

@@ -275,6 +275,11 @@ function run(){
  if(mode==='crypto')id('secret').value=id('confirmSecret').value=''
 }
 function receive(v){
+ if(v.tick){pollUpdates();return}
+ if(v.probe){
+  if(prefs.interval&&!checking&&prefs.feed===v.origin)report({...last,app:v.probe},true)
+  return
+ }
  if(v.hbProgress){
   if(mediaBusy&&id('hbBar')){
    const {percent,part}=v.hbProgress
@@ -303,8 +308,6 @@ function receive(v){
  return
  }
  if(v.comparison){photoResult(v.comparison);return}
- if(v.probe){if(!checking&&last&&prefs.feed===v.origin)report({...last,app:v.probe,previousCheck:last.at});return}
- if(v.tick){if(prefs.interval&&Date.now()-(last?.at||0)>=prefs.interval*3600000)checkNow(true);else if(!checking&&!busy&&prefs.interval&&prefs.feed&&Date.now()-lastProbe>=300000){lastProbe=Date.now();send({action:'checkApp',feed:prefs.feed})}return}
  if(v.appProgress){paintUpdate?.(v.appProgress);return}
  if(v.appError){busy=false;paintUpdate?.({phase:v.phase||'error'});renderSettings();renderFeed();if(!['canceled','editors'].includes(v.phase))notify({kind:'app',category:'errors',fail:1,ok:0});return}
  if(v.report)return report(v.report)
