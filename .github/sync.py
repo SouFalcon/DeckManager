@@ -5,6 +5,7 @@ import json
 import re
 import subprocess
 import tempfile
+import time
 from pathlib import Path
 
 SITE = 'https://deckmanager.erupsy.com/updates/'
@@ -27,6 +28,23 @@ def download(name, dest, limit):
                     '--proto', '=https', '--retry', '2',
                     '--max-time', '600', '--max-filesize', str(limit),
                     '-H', 'Cache-Control: no-cache', '-o', dest, SITE + name], check=True)
+
+
+def download_json(folder, name, limit):
+    dest = folder / name
+    # The panel sometimes serves an HTML page with HTTP 200, bypassing curl --retry.
+    for delay in (5, 15, 45, None):
+        download(name, dest, limit)
+        body = dest.read_bytes()
+        try:
+            return json.loads(body)
+        except (json.JSONDecodeError, UnicodeDecodeError) as exc:
+            reason = 'HTML instead of JSON' if body.lstrip().startswith(b'<') else 'invalid JSON'
+            message = f'{name}: {reason} ({len(body)} bytes)'
+            if delay is None:
+                raise ValueError(message) from exc
+            print(f'{message}, retrying in {delay}s', flush=True)
+            time.sleep(delay)
 
 
 def check_signature(folder, message, raw):
@@ -131,16 +149,12 @@ def promote(folder, m, releases):
 def main():
     with tempfile.TemporaryDirectory() as tmp:
         folder = Path(tmp)
-        feed = folder / 'latest.json'
-        download('latest.json', feed, 16384)
-        current = json.loads(feed.read_bytes())
+        current = download_json(folder, 'latest.json', 16384)
         version = validate(folder, current)
         if number(version) <= (1,4,16):
             print('Waiting for next panel upload after 1.4.16')
             return
-        queue = folder / 'queue.json'
-        download('queue.json', queue, 524288)
-        items = json.loads(queue.read_bytes())
+        items = download_json(folder, 'queue.json', 524288)
         items = [m for m in items if number(m['version']) < number(version)] + [current]
         releases = json.loads(gh('api', f'repos/{REPO}/releases?per_page=100'))
         for m in sorted(items, key=lambda x:number(x['version'])):
